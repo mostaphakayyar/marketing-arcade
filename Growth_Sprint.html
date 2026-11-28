@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Growth Sprint – digital marketing game</title>
+<style>
+/* VOICE: a startup's first year – choices with consequences, numbers that move.
+   IDEA: you are the marketing lead of BeanBox, a coffee subscription; 12 months, one decision a month.
+   PICTURE: a live growth dashboard – the marketing funnel filling up, budget and customers ticking.
+   COLOUR and TYPE: espresso brown field, white panels, teal for good moves, coral for warnings; system sans, heavy titles.
+   LAYOUT: dashboard strip on top, the month's decision card below; stacks on phones. */
+:root{color-scheme:light dark;--field:light-dark(#3a2419,#1c120c);--panel:light-dark(#ffffff,#2a1d16);--ink:light-dark(#241712,#f6eee8);--soft:light-dark(#7a6458,#c3ada1);--line:light-dark(#eadfd8,#4a362b);--teal:#12b5a5;--coral:#ff6f59;--chip:light-dark(#f6f0ec,#35261d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;color:#fff;margin-bottom:14px}
+h1{margin:0;font:900 clamp(26px,4vw,40px)/1.05 system-ui,sans-serif}
+h1 span{color:var(--teal)}
+.month{font-weight:800;color:#f3d9c9}
+.dash{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px}
+.panel{background:var(--panel);border-radius:20px;padding:clamp(14px,2vw,22px)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--chip);border-radius:14px;padding:10px 14px}
+.kpi small{display:block;color:var(--soft);font-weight:700;font-size:13px}
+.kpi b{font-size:clamp(22px,3vw,30px);font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;font-weight:800;margin-left:6px;white-space:nowrap}
+.up{color:var(--teal)}.dn{color:var(--coral)}
+.meter{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--teal);transition:width .6s}
+.funnel svg{width:100%;height:auto;display:block}
+.card{background:var(--panel);border-radius:22px;padding:clamp(18px,2.6vw,30px);margin-top:14px}
+.tag{display:inline-block;background:var(--chip);color:var(--soft);font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;margin-right:6px}
+.card h2{margin:10px 0 6px;font-size:clamp(20px,2.5vw,26px);line-height:1.25}
+.card .ctx{color:var(--soft);margin:0 0 16px}
+.choices{display:grid;gap:10px}
+.ch{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;padding:14px 16px;border-radius:16px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;min-height:56px}
+.ch:hover:not(:disabled),.ch:focus-visible{border-color:var(--teal);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 30%,transparent)}
+.ch kbd{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--chip);font:800 13px system-ui;color:var(--soft)}
+.ch b{display:block}.ch span{color:var(--soft);font-size:14px}
+.ch .cost{font-weight:800;white-space:nowrap;color:var(--soft)}
+.ch.great{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 12%,var(--panel))}
+.ch.ok{border-color:#d9b44a}
+.ch.bad{border-color:var(--coral);background:color-mix(in srgb,var(--coral) 12%,var(--panel))}
+.out{display:none;margin-top:14px;border-radius:16px;padding:14px 16px;background:var(--chip)}
+.out.show{display:block}.out h3{margin:0 0 6px}.out p{margin:0 0 10px}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;background:var(--teal);color:#fff;box-shadow:0 4px 0 #0b7d72}
+.btn.alt{background:var(--coral);box-shadow:0 4px 0 #b84634}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lab{border:3px dashed var(--teal)}
+.calc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.calc button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 18px system-ui;cursor:pointer;font-variant-numeric:tabular-nums}
+.calc button.great{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 14%,var(--panel))}
+.calc button.bad{border-color:var(--coral)}
+.grade{font:900 clamp(70px,12vw,120px)/1 system-ui;color:var(--teal);text-align:center}
+.lessons div{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:center}
+.intro ul{padding-left:20px}
+.small{font-size:13px;color:var(--soft)}
+.center{text-align:center}
+@media(max-width:820px){.dash,.intro{grid-template-columns:1fr}.calc{grid-template-columns:repeat(2,minmax(0,1fr))}.ch{grid-template-columns:auto minmax(0,1fr)}.ch .cost{grid-column:2}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>GROWTH <span>SPRINT</span></h1><div class="month" id="mo">BeanBox · year one</div></header>
+<section class="dash">
+  <div class="panel"><div class="kpis">
+    <div class="kpi"><small>Budget left</small><b id="kb">€12,000</b><span class="d" id="db"></span></div>
+    <div class="kpi"><small>Paying subscribers</small><b id="kc">0</b><span class="d" id="dc"></span></div>
+    <div class="kpi"><small>Brand trust</small><b id="kt">50</b><span class="d" id="dt"></span><div class="meter"><i id="mt" style="width:50%"></i></div></div>
+    <div class="kpi"><small>Data quality</small><b id="kd">20</b><span class="d" id="dd"></span><div class="meter"><i id="md" style="width:20%"></i></div></div>
+  </div></div>
+  <div class="panel funnel" id="funnel"></div>
+</section>
+<main id="app"></main>
+</div>
+<script>
+const Brain=(()=>{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TYPES=[["memory","Memory match","Flip two cards at a time. Match each term with its meaning."],["scramble","Word scramble","Tap the letters in the right order to rebuild each word."],["slide","Sliding puzzle","Slide the tiles into order 1–8, with the gap at the end."],["simon","Simon sequence","Watch the lights, then repeat the pattern. Reach a sequence of 6."],["sequence","Number logic","Find the next number in each series. Get 3 in a row."],["odd","Odd one out","Three rounds: pick the item that doesn't belong."]];
+const css=`.bg{background:var(--panel);color:var(--ink);border-radius:22px;padding:clamp(18px,2.6vw,30px);margin-top:14px;border:3px dashed var(--bga)}
+.bg .bgk{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bga);color:#fff}
+.bg h2{margin:10px 0 4px;font-size:clamp(20px,2.6vw,26px);line-height:1.2}.bg .bgi{margin:0 0 14px;color:var(--soft)}
+.bgst{font-weight:800;margin:12px 0 0;min-height:24px}
+.bgbtn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;background:var(--bga);color:#fff;margin:12px 8px 0 0}
+.bgbtn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bgbtn:focus-visible,.bgc:focus-visible,.bgl:focus-visible,.bgt:focus-visible,.bgp:focus-visible,.bgo:focus-visible{outline:3px solid var(--bga);outline-offset:2px}
+.bgm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px}
+.bgc{min-height:86px;border-radius:14px;border:2px solid var(--line);background:var(--bga);color:transparent;font:800 14px/1.25 system-ui;padding:8px;cursor:pointer;transition:transform .2s,background .2s}
+.bgc.up,.bgc.ok{background:var(--panel);color:var(--ink)}.bgc.ok{border-color:#18a86b;cursor:default}
+.bgw{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:6px;min-height:46px;margin:6px 0}
+.bgls{display:flex;flex-wrap:wrap;gap:8px}
+.bgl{width:48px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:900 22px system-ui;cursor:pointer}
+.bgl:disabled{opacity:.25}
+.bgs{display:grid;grid-template-columns:repeat(3,74px);gap:8px}
+.bgt{height:74px;border-radius:14px;border:0;background:var(--bga);color:#fff;font:900 28px system-ui;cursor:pointer;transition:transform .12s}
+.bgt.e{background:transparent;cursor:default}
+.bgsim{display:grid;grid-template-columns:repeat(2,110px);gap:12px}
+.bgp{height:110px;border-radius:20px;border:0;cursor:pointer;opacity:.45;transition:opacity .15s,transform .15s}
+.bgp.on{opacity:1;transform:scale(1.05)}
+.bgq{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:2px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.bgos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bgo{min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px/1.3 system-ui;cursor:pointer;padding:8px}
+.bgo.r{border-color:#18a86b;background:color-mix(in srgb,#18a86b 14%,var(--panel))}.bgo.x{border-color:#e5484d}
+.bgr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;padding:10px 12px;background:var(--panel);border-radius:16px}
+.bgr .rl{font-weight:800;font-size:13px;color:var(--soft);margin-right:4px}
+.bgr .ri{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font:800 13px system-ui;border:2px solid var(--line);background:var(--panel);color:var(--soft);white-space:nowrap}
+.bgr .ri.g{border-style:dashed;border-color:var(--bga,#6b4cff)}
+.bgr .ri.done{background:color-mix(in srgb,#18a86b 15%,var(--panel));border-color:#18a86b;color:var(--ink)}
+.bgr .ri.now{background:var(--bga,#6b4cff);border-color:var(--bga,#6b4cff);color:#fff}
+.bgr button.ri{cursor:pointer}.bgr button.ri:hover{color:var(--ink)}
+.bgr .ar{color:var(--soft);font-weight:800}
+@media(max-width:600px){.bgm{grid-template-columns:repeat(3,minmax(0,1fr))}.bgos{grid-template-columns:repeat(2,minmax(0,1fr))}.bgs{grid-template-columns:repeat(3,64px)}.bgt{height:64px}.bgsim{grid-template-columns:repeat(2,96px)}.bgp{height:96px}}`;
+function inject(){if(!document.getElementById("bgcss")){const s=document.createElement("style");s.id="bgcss";s.textContent=css;document.head.appendChild(s)}}
+function gate(el,cfg,done){
+  inject();const t=TYPES[cfg.n%TYPES.length];el.style.setProperty("--bga",cfg.accent||"#6b4cff");
+  el.innerHTML=`<section class="bg"><span class="bgk">Brain gate ${cfg.n+1} · ${t[1]}</span><h2>${esc(cfg.title||"Solve the puzzle to unlock the next chapter")}</h2><p class="bgi">${t[2]}</p><div id="bga"></div><div class="bgst" id="bgst" role="status"></div><div id="bgb"></div></section>`;
+  const A=el.querySelector("#bga"),st=m=>el.querySelector("#bgst").textContent=m;
+  const win=msg=>{st(msg||"Gate open!");el.querySelector("#bgb").innerHTML=`<button class="bgbtn" id="bgnext">${esc(cfg.next||"Enter the next chapter →")}</button>`;const b=el.querySelector("#bgnext");b.onclick=done;b.focus()};
+  const retry=()=>{el.querySelector("#bgb").innerHTML=`<button class="bgbtn g" id="bgr">Try again</button>`;el.querySelector("#bgr").onclick=()=>gate(el,cfg,done)};
+  ({memory,scramble,slide,simon,sequence,odd})[t[0]](A,cfg,st,win,retry);
+}
+function memory(A,cfg,st,win){
+  const pairs=shuf(cfg.pairs).slice(0,6);const cards=shuf(pairs.flatMap((p,i)=>[[i,p[0]],[i,p[1]]]));let open=[],found=0,moves=0,busy=false;
+  A.innerHTML=`<div class="bgm">${cards.map((c,k)=>`<button class="bgc" data-k="${k}" aria-label="Hidden card">${esc(c[1])}</button>`).join("")}</div>`;
+  const bs=[...A.querySelectorAll(".bgc")];
+  bs.forEach(b=>b.onclick=()=>{if(busy||b.classList.contains("up")||b.classList.contains("ok"))return;b.classList.add("up");b.setAttribute("aria-label",b.textContent);open.push(b);
+    if(open.length===2){moves++;const[a,c]=open;if(cards[+a.dataset.k][0]===cards[+c.dataset.k][0]){a.classList.add("ok");c.classList.add("ok");open=[];found++;st(`Pairs ${found}/6 · moves ${moves}`);if(found===6)win(`All pairs found in ${moves} moves – gate open!`)}
+      else{busy=true;st(`Pairs ${found}/6 · moves ${moves}`);setTimeout(()=>{a.classList.remove("up");c.classList.remove("up");a.setAttribute("aria-label","Hidden card");c.setAttribute("aria-label","Hidden card");open=[];busy=false},950)}}});
+}
+function scramble(A,cfg,st,win){
+  const words=shuf(cfg.words).slice(0,3);let wi=0;
+  const show=()=>{const [w,clue]=words[wi];const W=w.toUpperCase();let letters;do{letters=shuf(W.split(""))}while(letters.join("")===W&&W.length>2);let typed=[];
+    A.innerHTML=`<p><b>Word ${wi+1} of 3.</b> Clue: ${esc(clue)}</p><div class="bgw" id="bgw" aria-live="polite">${"_ ".repeat(W.length)}</div><div class="bgls">${letters.map((l,k)=>`<button class="bgl" data-k="${k}">${esc(l)}</button>`).join("")}</div><button class="bgbtn g" id="bgu">Undo</button>`;
+    const draw=()=>{A.querySelector("#bgw").textContent=typed.map(k=>letters[k]).join("")+" _".repeat(W.length-typed.length)};
+    A.querySelectorAll(".bgl").forEach(b=>b.onclick=()=>{typed.push(+b.dataset.k);b.disabled=true;draw();if(typed.length===W.length){const g=typed.map(k=>letters[k]).join("");if(g===W){wi++;st(`"${W}" – correct!`);if(wi===3)setTimeout(()=>{A.innerHTML="";win("All three words rebuilt – gate open!")},500);else setTimeout(show,700)}else{st("Not quite – the letters reset.");setTimeout(()=>{typed=[];A.querySelectorAll(".bgl").forEach(x=>x.disabled=false);draw()},600)}}});
+    A.querySelector("#bgu").onclick=()=>{const k=typed.pop();if(k!==undefined){A.querySelector(`.bgl[data-k="${k}"]`).disabled=false;draw()}};};
+  show();
+}
+function slide(A,cfg,st,win){
+  let b=[1,2,3,4,5,6,7,8,0],moves=0;const nb=i=>[i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].filter(x=>x>=0&&x<9);
+  let last=-1;for(let s=0;s<80;s++){const z=b.indexOf(0);const opts=nb(z).filter(x=>x!==last);const m=opts[Math.floor(Math.random()*opts.length)];[b[z],b[m]]=[b[m],b[z]];last=z}
+  if(b.join()==="1,2,3,4,5,6,7,8,0")[b[7],b[8]]=[b[8],b[7]];
+  const draw=()=>{A.innerHTML=`<div class="bgs">${b.map((v,i)=>v?`<button class="bgt" data-i="${i}" aria-label="Tile ${v}">${v}</button>`:`<div class="bgt e"></div>`).join("")}</div>`;
+    A.querySelectorAll(".bgt[data-i]").forEach(t=>t.onclick=()=>{const i=+t.dataset.i,z=b.indexOf(0);if(!nb(z).includes(i))return;[b[z],b[i]]=[b[i],b[z]];moves++;st(`Moves: ${moves}`);if(b.join()==="1,2,3,4,5,6,7,8,0"){draw();A.querySelectorAll(".bgt").forEach(x=>x.disabled=true);win(`Solved in ${moves} moves – gate open!`)}else draw()})};
+  draw();st("Tap a tile next to the gap to slide it.");
+}
+function simon(A,cfg,st,win,retry){
+  const cols=["#ff5a4e","#18a86b","#3d7bfd","#f2b632"];let seq=[],pos=0,lock=true;const goal=6;
+  A.innerHTML=`<div class="bgsim">${cols.map((c,i)=>`<button class="bgp" data-i="${i}" style="background:${c}" aria-label="Pad ${i+1}"></button>`).join("")}</div>`;
+  const pads=[...A.querySelectorAll(".bgp")];
+  const flash=(i,ms)=>{pads[i].classList.add("on");setTimeout(()=>pads[i].classList.remove("on"),ms)};
+  const play=()=>{lock=true;st(`Watch… (length ${seq.length})`);seq.forEach((v,k)=>setTimeout(()=>flash(v,420),700+k*650));setTimeout(()=>{lock=false;pos=0;st(`Your turn – repeat ${seq.length}`)},700+seq.length*650)};
+  const grow=()=>{seq.push(Math.floor(Math.random()*4));play()};
+  pads.forEach(p=>p.onclick=()=>{if(lock)return;const i=+p.dataset.i;flash(i,220);if(i!==seq[pos]){lock=true;st("Wrong pad – watch again.");setTimeout(play,900);return}pos++;if(pos===seq.length){if(seq.length>=goal){lock=true;win("Perfect memory – gate open!")}else{lock=true;st("Correct!");setTimeout(grow,700)}}});
+  seq=[0,1,2].map(()=>Math.floor(Math.random()*4));play();
+}
+function makeSeq(){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const k=r(0,5);let s,ans;
+  if(k===0){const a=r(2,9),d=r(3,9);s=[0,1,2,3].map(i=>a+d*i);ans=a+d*4}
+  else if(k===1){const a=r(2,4),m=r(2,3);s=[0,1,2,3].map(i=>a*m**i);ans=a*m**4}
+  else if(k===2){const o=r(1,3);s=[0,1,2,3].map(i=>(i+o)**2);ans=(4+o)**2}
+  else if(k===3){const a=r(1,3),b=r(2,4);s=[a,b];while(s.length<5)s.push(s.at(-1)+s.at(-2));ans=s.pop()}
+  else if(k===4){const a=r(1,6),p=r(2,5),q=r(6,10);s=[a];for(let i=0;i<4;i++)s.push(s.at(-1)+(i%2?q:p));ans=s.pop()}
+  else{const a=r(1,4);s=[0,1,2,3].map(i=>a+(i*(i+1))/2*r(1,1));ans=a+10}
+  const opts=new Set([ans]);while(opts.size<4){const d=ans+r(-6,6)*(Math.random()<.5?1:2);if(d!==ans&&d>0)opts.add(d)}
+  return [s,ans,shuf([...opts])];
+}
+function sequence(A,cfg,st,win,retry){
+  let n=0;const next=()=>{const [s,ans,opts]=makeSeq();
+    A.innerHTML=`<p><b>Series ${n+1} of 3</b></p><div class="bgq">${s.join(", ")}, ?</div><div class="bgos">${opts.map(o=>`<button class="bgo" data-v="${o}">${o}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(+x.dataset.v===ans)x.classList.add("r")});
+      if(+b.dataset.v===ans){n++;st(`Correct! ${n}/3`);if(n===3)setTimeout(()=>win("Three in a row – gate open!"),500);else setTimeout(next,800)}else{b.classList.add("x");st(`The answer was ${ans}. Three in a row needed – start again.`);n=0;setTimeout(next,1600)}})};
+  next();
+}
+function odd(A,cfg,st,win,retry){
+  const rounds=shuf(cfg.odd).slice(0,3);let i=0;
+  const show=()=>{const r=rounds[i];const items=shuf(r[0].map((x,k)=>[x,k===0]));
+    A.innerHTML=`<p><b>Round ${i+1} of 3.</b> Which one doesn't belong?</p><div class="bgos">${items.map(([x,o])=>`<button class="bgo" data-o="${o?1:0}">${esc(x)}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(x.dataset.o==="1")x.classList.add("r")});
+      if(b.dataset.o==="1"){i++;st("Right! "+r[1]);if(i===3)setTimeout(()=>win("Sharp eye – gate open!"),900);else setTimeout(show,1500)}
+      else{b.classList.add("x");st("Not that one. "+r[1]+" All 3 rounds needed – try again.");retry()}})};
+  show();
+}
+function road(items,cur,accent,practice){
+  inject();
+  return `<nav class="bgr" style="--bga:${accent}" aria-label="Chapters and brain gates"><span class="rl">${practice?"Chapters · tap a gate to practise:":"Progress:"}</span>${items.map((it,i)=>{
+    const st=i<cur?"done":i===cur?"now":"";const lab=it.g!==undefined?"Brain gate · "+TYPES[it.g%TYPES.length][1]:it.label;
+    const tag=practice&&it.g!==undefined?"button":"span";
+    return (i?'<span class="ar">→</span>':"")+`<${tag} class="ri ${it.g!==undefined?"g":""} ${st}" ${tag==="button"?`data-pg="${it.g}"`:""}>${i<cur?"✓ ":""}${esc(lab)}</${tag}>`}).join("")}</nav>`;
+}
+function practise(root,cfg,back){root.querySelectorAll("[data-pg]").forEach(btn=>btn.onclick=()=>{const c=Object.assign({},cfg,{n:+btn.dataset.pg,title:"Practice round – this puzzle appears between chapters",next:"Back to the start"});gate(root,c,back)})}
+return {gate,TYPES,road,practise};
+})();
+
+</script>
+<script>
+{
+const THEME={"pairs": [["CPC", "Cost per click"], ["CPM", "Cost per 1,000 impressions"], ["CPA", "Cost per acquisition"], ["ROAS", "Revenue ÷ ad spend"], ["CLV", "Value of a customer over time"], ["UTM", "Link tracking tags"], ["CRO", "Conversion rate optimisation"], ["A/B test", "Compare two versions"]], "words": [["FUNNEL", "The path from stranger to customer"], ["PERSONA", "A profile of a typical customer"], ["CHURN", "Customers who cancel"], ["COHORT", "A group of customers who started together"], ["ORGANIC", "Unpaid traffic"], ["RETARGETING", "Ads to people who visited before"]], "odd": [[["Billboard", "SEO", "Email", "Paid social"], "A billboard is offline; the others are digital channels."], [["Follower count", "CPA", "ROAS", "CLV"], "Followers are a vanity metric; the others are tied to money."], [["Buying an email list", "Double opt-in", "Lead magnet", "Welcome sequence"], "Bought lists break consent rules."], [["Fake countdown", "Abandoned-cart email", "Segmentation", "Frequency cap"], "Fake urgency is a dark pattern."], [["Impressions", "Revenue", "Profit", "Subscriptions"], "Impressions don't measure business results."]]};
+// each month: [title, context, funnelStage(0-4), [choices: label, detail, cost, grade g/o/b, subs, trust, data, why]]
+const M=[
+["Launch week","BeanBox delivers fresh specialty coffee every two weeks. Before spending a cent on promotion, what do you set up first?",0,[
+ ["Measurement first","GA4 with key events, a UTM naming plan, a consent banner",300,"g",0,4,35,"You can't improve what you can't measure. Key events + UTMs + consent (GDPR/KVKK) make every later decision smarter."],
+ ["Social pages","Instagram and TikTok profiles with a few posts",200,"o",10,3,0,"Useful, but without tracking you won't know what works."],
+ ["Ads right away","Boost posts with the whole first budget",2000,"b",25,-2,-5,"Spending before tracking means paying for lessons you can't read."]]],
+["Who are we for?","Your ads currently say 'coffee for everyone'.",0,[
+ ["Build personas","Interview 10 early customers; write 2 personas (e.g. home-office workers 25–40)",200,"g",15,5,8,"Specific audiences get specific messages – that's what converts."],
+ ["Keep it broad","Everyone drinks coffee, so target everyone",0,"o",5,0,0,"Too broad: messages get generic and costs rise."],
+ ["Copy a rival","Use a competitor's audience and slogans",0,"b",0,-6,0,"Copying gives you no positioning – and risks looking fake."]]],
+["The €3,000 test","You have €3,000 for the next channel test.",1,[
+ ["Test, then double down","Small budgets on 3 channels for 3 weeks, keep the winner (70/20/10 rule)",3000,"g",120,3,10,"Testing several channels with clear KPIs, then scaling winners, is how growth teams spend."],
+ ["One channel you know","All on Instagram ads",3000,"o",80,0,3,"Works, but you'll never learn if another channel is cheaper."],
+ ["One mega influencer","All on a celebrity with 2M followers you didn't vet",3000,"b",20,-4,0,"Unvetted reach often means fake or irrelevant followers. Check engagement and audience fit."]]],
+["Clicks but no sales","Ads have a 4% click-through rate, but only 0.3% of visitors subscribe.",3,[
+ ["Fix the landing page","Match the ad's promise, fast mobile page, clear offer, A/B test the headline",400,"g",140,4,6,"Good CTR + bad conversion = the problem is after the click. Conversion rate optimisation (CRO) fixes it."],
+ ["Cut the price","Drop the price by 20%",0,"o",60,-1,0,"May help a bit, but you're paying margin for a page problem."],
+ ["Spend more on ads","Double the ad budget",1500,"b",30,0,0,"More traffic into a leaky page just leaks more money."]]],
+["Own your audience","Social reach goes up and down. You want a channel you own.",2,[
+ ["Lead magnet + welcome flow","Free brewing guide, double opt-in, 4-email welcome sequence",300,"g",110,5,6,"Email is an owned channel. Double opt-in keeps the list clean and consent-proof."],
+ ["Weekly newsletter","Same email to everyone, every Monday",100,"o",40,1,0,"OK, but segmented, behaviour-based emails perform far better."],
+ ["Buy an email list","50,000 addresses for €500",500,"b",5,-12,-4,"Bought lists break consent rules (GDPR/KVKK), hurt deliverability and annoy people."]]],
+["70% of carts abandoned","Most visitors add a subscription to the cart, then leave.",3,[
+ ["Abandoned-cart automation","Reminder emails at 1h / 24h + retargeting ads to cart abandoners",300,"g",160,2,5,"Recovering warm visitors is one of the cheapest wins in e-commerce."],
+ ["Homepage discount","A banner with 10% off for everyone",0,"o",60,0,0,"Gives margin to people who would have bought anyway."],
+ ["Ignore it","It's normal, nothing to do",0,"b",0,0,0,"Cart abandonment is normal – but recoverable."]]],
+["Influencer season","Coffee creators are asking to work with you.",1,[
+ ["Micro-influencers","8 creators with engaged niche audiences, clear #ad disclosure, personal codes",1200,"g",180,6,6,"Micro-creators often have higher trust and engagement; codes make results measurable; disclosure is required."],
+ ["One celebrity","A famous actor posts once",2500,"o",90,2,0,"Big reach, hard to measure, often weak fit."],
+ ["Secret paid posts","Pay creators but ask them not to say it's an ad",1000,"b",60,-15,0,"Hidden advertising breaks consumer-protection rules and destroys trust when found out."]]],
+["Who gets the credit?","Meta, Google and the influencers each claim most of your sales. Their totals add up to 180% of real orders.",4,[
+ ["One source of truth","Compare in GA4 with UTMs and one attribution model; run a holdout test for incrementality",200,"g",40,2,15,"Each platform counts its own touch. Use one consistent model and test what's truly incremental."],
+ ["Trust each platform","Use each dashboard's own numbers",0,"o",0,0,-2,"Platforms over-claim overlapping conversions."],
+ ["Add them up","Report the sum of all platforms to the boss",0,"b",0,-5,-8,"Double counting makes you over-invest in the wrong channels."]]],
+["Search is calling","People search 'how to make cold brew' 12,000 times a month.",1,[
+ ["Helpful content hub","Brewing guides answering real searches, linking to products",600,"g",130,6,4,"Content that answers searches builds organic traffic that keeps working (SEO)."],
+ ["Company news blog","Posts about office events",200,"o",10,1,0,"Nobody searches for your office party."],
+ ["500 AI articles","Mass-produce thin posts for every keyword",300,"b",0,-8,0,"Mass-produced thin pages can be treated as spam by Google."]]],
+["Leaky bucket","Subscribers cancel after 2 months on average.",4,[
+ ["Retention plan","Onboarding emails, pause option, loyalty rewards; track monthly cohorts",500,"g",150,8,6,"Keeping customers raises lifetime value (CLV) and is cheaper than finding new ones."],
+ ["More acquisition","Just find more new customers",1500,"o",80,0,0,"Filling a leaky bucket gets expensive."],
+ ["Hide the cancel button","Make cancelling hard",0,"b",-20,-15,0,"Dark patterns anger customers and can be illegal."]]],
+["Black Friday","Your biggest sales week is coming.",2,[
+ ["Plan & segment","Early-access email to subscribers, honest offer, frequency caps on ads",800,"g",220,4,4,"Segmented, honest campaigns convert without burning your list."],
+ ["50% off everything","Big sitewide discount",300,"o",160,-2,0,"Sales, but at the cost of margin and brand value."],
+ ["Fake countdown","Hourly emails to everyone with a timer that resets",200,"b",60,-14,0,"Fake urgency is a dark pattern and causes unsubscribes and complaints."]]],
+["Investor meeting","Investors ask: 'Is marketing working?'",4,[
+ ["Unit economics","CAC, CLV, CLV:CAC ratio and retention cohorts",0,"g",0,8,8,"Investors care whether a customer is worth more than they cost to win (aim ~3:1 CLV:CAC)."],
+ ["Follower growth","We gained 25,000 followers",0,"o",0,0,0,"Followers are a vanity metric unless tied to revenue."],
+ ["Impressions only","We were seen 4 million times",0,"b",0,-4,0,"Impressions say nothing about profit."]]]];
+const LAB=[
+["2,000 impressions, 60 clicks. What's the CTR?","3%",["0.3%","30%","6%"],"CTR = clicks ÷ impressions = 60 ÷ 2,000."],
+["€150 spent, 300 clicks. What's the CPC?","€0.50",["€2.00","€0.05","€5.00"],"CPC = spend ÷ clicks."],
+["€40 for 10,000 impressions. What's the CPM?","€4",["€0.40","€40","€400"],"CPM = cost per 1,000 impressions = 40 ÷ 10."],
+["1,200 visitors, 36 orders. Conversion rate?","3%",["36%","0.3%","12%"],"Conversions ÷ visitors."],
+["€900 spent, 45 subscriptions. What's the CPA?","€20",["€45","€9","€200"],"CPA = spend ÷ acquisitions."],
+["€2,000 ad spend brought €7,000 revenue. ROAS?","3.5×",["0.29×","35×","5,000"],"ROAS = revenue ÷ ad spend."],
+["€25 per order, 2 orders a month, customers stay 6 months. Revenue CLV?","€300",["€50","€150","€25"],"25 × 2 × 6."],
+["CLV €300, CAC €100. Healthy?","Yes, 3:1",["No, below 1:1","Exactly break-even","Can't tell"],"A CLV:CAC of about 3:1 is a common healthy benchmark."]];
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=n=>"€"+Math.round(n).toLocaleString("en-US");
+let S;
+function reset(){S={m:0,budget:12000,subs:0,trust:50,data:20,stage:[0,0,0,0,0],log:[],lab:shuf(LAB),li:0,labRight:0}}
+const ROAD=[{label:"Quarter 1"},{g:0},{label:"Quarter 2"},{g:1},{label:"Quarter 3"},{g:4},{label:"Quarter 4"}];
+const RC=()=>({accent:"#12b5a5",pairs:THEME.pairs,words:THEME.words,odd:THEME.odd});
+const road=(c,p)=>Brain.road(ROAD,c,"#12b5a5",p);
+const STAGES=["Awareness","Interest","Consideration","Conversion","Loyalty"];
+function funnel(){
+  const w=[320,270,220,170,120];
+  $("#funnel").innerHTML=`<div style="font-weight:800;margin-bottom:6px">Your funnel</div><svg viewBox="0 0 340 230" role="img" aria-label="Marketing funnel">${w.map((x,i)=>{const f=Math.min(1,S.stage[i]/2);return `<g><rect x="${(340-x)/2}" y="${8+i*44}" width="${x}" height="36" rx="8" fill="var(--chip)"/><rect x="${(340-x)/2}" y="${8+i*44}" width="${x*f}" height="36" rx="8" fill="${f>=1?'#12b5a5':'color-mix(in srgb,#12b5a5 55%,transparent)'}" style="transition:width .6s"/><text x="170" y="${31+i*44}" text-anchor="middle" font-size="14" font-weight="800" fill="var(--ink)">${STAGES[i]}</text></g>`}).join("")}</svg>`;
+}
+function kpi(d){
+  $("#kb").textContent=fmt(S.budget);$("#kc").textContent=S.subs.toLocaleString("en-US");$("#kt").textContent=S.trust;$("#kd").textContent=S.data;
+  $("#mt").style.width=S.trust+"%";$("#md").style.width=S.data+"%";
+  const set=(id,v,money)=>{const e=$(id);if(!d||!v){e.textContent="";return}e.className="d "+(v>0?"up":"dn");e.textContent=(v>0?"+":"")+(money?fmt(v).replace("€-","-€"):v)};
+  set("#db",d&&-d.cost,true);set("#dc",d&&d.subs);set("#dt",d&&d.trust);set("#dd",d&&d.data);
+  $("#mo").textContent=S.m<12?`BeanBox · month ${S.m+1} of 12`:"BeanBox · year one complete";
+  funnel();
+}
+function intro(){
+  reset();kpi();
+  app.innerHTML=road(-1,true)+`<section class="card intro"><div><span class="tag">Digital marketing game</span><h2>Run BeanBox's marketing for one year</h2>
+  <p class="ctx">BeanBox is a new coffee subscription. You have <b>€12,000</b> and 12 months. Every month brings one decision – each option costs budget and moves your subscribers, brand trust and data quality.</p>
+  <ul><li><b>Teal</b> = a smart move a professional would make. <b>Coral</b> = a classic mistake.</li><li>The year has <b>4 quarters</b>. At the end of each quarter: a <b>Metric Lab</b> (calculate CTR, CPA, ROAS or CLV for bonus budget), then a <b>brain gate</b> you must solve to open the next quarter.</li><li>At the end you get a grade and the list of lessons.</li></ul>
+  <button class="btn" id="go">Start month 1</button></div><div class="center small">Fictional brand and numbers, made up for practice.</div></section>`;
+  $("#go").onclick=month;Brain.practise(app,RC(),intro);
+}
+function month(){
+  const m=M[S.m];const opts=shuf(m[3]);kpi();
+  app.innerHTML=road(2*Math.floor(S.m/3))+`<section class="card"><span class="tag">Quarter ${Math.floor(S.m/3)+1}</span><span class="tag">Month ${S.m+1}</span><span class="tag">${STAGES[m[2]]}</span>
+  <h2>${esc(m[0])}</h2><p class="ctx">${esc(m[1])}</p>
+  <div class="choices">${opts.map((o,i)=>`<button class="ch" data-i="${m[3].indexOf(o)}"><kbd>${i+1}</kbd><div><b>${esc(o[0])}</b><span>${esc(o[1])}</span></div><span class="cost">${o[2]?fmt(o[2]):"free"}</span></button>`).join("")}</div>
+  <div class="out" id="out"></div></section>`;
+  app.querySelectorAll(".ch").forEach(b=>b.onclick=()=>choose(+b.dataset.i));
+}
+function choose(i){
+  const m=M[S.m],o=m[3][i];if(S.lock)return;S.lock=true;
+  let cost=o[2];if(cost>S.budget){cost=S.budget}
+  const d={cost,subs:o[4],trust:o[5],data:o[6]};
+  S.budget-=cost;S.subs=Math.max(0,S.subs+o[4]+(o[3]==="g"?Math.round(S.data/10):0));S.trust=Math.max(0,Math.min(100,S.trust+o[5]));S.data=Math.max(0,Math.min(100,S.data+o[6]));
+  S.stage[m[2]]+=o[3]==="g"?2:o[3]==="o"?1:0;S.log.push([m[0],m[3].find(x=>x[3]==="g")[0],o[3]]);
+  kpi(d);
+  app.querySelectorAll(".ch").forEach(b=>{b.disabled=true;const g=m[3][+b.dataset.i][3];if(g==="g")b.classList.add("great");else if(+b.dataset.i===i)b.classList.add(g==="o"?"ok":"bad")});
+  const out=$("#out");out.className="out show";
+  out.innerHTML=`<h3>${o[3]==="g"?"Smart move!":o[3]==="o"?"It works – but there was a better option":"Ouch – a classic mistake"}</h3><p>${esc(o[7])}</p>${o[3]!=="g"?`<p><b>Best move:</b> ${esc(m[3].find(x=>x[3]==="g")[0])} – ${esc(m[3].find(x=>x[3]==="g")[7])}</p>`:""}<button class="btn" id="nx">Continue →</button>`;
+  $("#nx").onclick=()=>{S.lock=false;S.m++;if(S.m%3===0)lab(2);else if(S.m>=12)end();else month()};$("#nx").focus();
+}
+function lab(n){
+  if(n===0){if(S.m>=12)end();else qGate();return}
+  const q=S.lab[S.li++%S.lab.length];const opts=shuf([q[1]].concat(q[2]));
+  app.innerHTML=road(2*Math.floor((S.m-1)/3))+`<section class="card lab"><span class="tag">Metric Lab</span><span class="tag">bonus €300 per right answer</span><h2>${esc(q[0])}</h2>
+  <div class="calc">${opts.map(o=>`<button data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div><div class="out" id="out"></div></section>`;
+  app.querySelectorAll(".calc button").forEach(b=>b.onclick=()=>{
+    if(S.lock)return;S.lock=true;const right=b.dataset.v===q[1];
+    app.querySelectorAll(".calc button").forEach(x=>{x.disabled=true;if(x.dataset.v===q[1])x.classList.add("great");else if(x===b)x.classList.add("bad")});
+    if(right){S.budget+=300;S.labRight++;kpi({cost:-300})}
+    const out=$("#out");out.className="out show";out.innerHTML=`<h3>${right?"Correct! +€300":"Not quite"}</h3><p>${esc(q[3])} Answer: <b>${esc(q[1])}</b>.</p><button class="btn" id="nx">Continue →</button>`;
+    $("#nx").onclick=()=>{S.lock=false;lab(n-1)};$("#nx").focus()});
+}
+function qGate(){
+  const q=S.m/3;$("#mo").textContent=`BeanBox · end of quarter ${q}`;
+  app.innerHTML=road(2*q-1)+'<div id="gw"></div>';
+  Brain.gate($("#gw"),{n:[0,1,4][q-1]||0,accent:"#12b5a5",pairs:THEME.pairs,words:THEME.words,odd:THEME.odd,title:`Quarter ${q} closed – solve this to open quarter ${q+1}`,next:`Start quarter ${q+1} →`},month);
+}
+function end(){
+  kpi();const great=S.log.filter(l=>l[2]==="g").length;
+  const score=great*7+S.labRight*3+Math.round(S.trust/10)+Math.min(10,Math.round(S.subs/150));
+  const g=score>=95?"A+":score>=85?"A":score>=72?"B":score>=58?"C":score>=45?"D":"F";
+  let best=null;try{best=localStorage.getItem("growthsprint");if(!best||score>+best)localStorage.setItem("growthsprint",score)}catch(e){}
+  app.innerHTML=`<section class="card"><div class="intro"><div><span class="tag">Year one report</span><h2>${g==="A+"||g==="A"?"Investors are impressed – you're a growth lead.":g==="B"?"Solid year – a few costly lessons.":"BeanBox survived, but the budget hurt."}</h2>
+  <p class="ctx">${S.subs.toLocaleString("en-US")} subscribers · ${fmt(S.budget)} budget left · trust ${S.trust} · data quality ${S.data} · ${great}/12 smart moves · ${S.labRight} Metric Lab answers right.</p>
+  <button class="btn" id="again">Play another year</button></div><div class="grade">${g}</div></div>
+  <div class="lessons"><h3>The 12 lessons</h3>${S.log.map(l=>`<div>${l[2]==="g"?"✓":l[2]==="o"?"≈":"✗"} <b>${esc(l[0])}:</b> ${esc(l[1])}</div>`).join("")}</div></section>`;
+  $("#again").onclick=intro;
+}
+document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=app.querySelectorAll(".ch,.calc button")[n-1];if(b&&!b.disabled)b.click()}});
+intro();
+}
+</script>
+</body>
+</html>

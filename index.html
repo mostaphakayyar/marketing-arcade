@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marketing Arcade – learn SEO and marketing by playing</title>
+<meta name="description" content="Seven free browser games that teach SEO, digital marketing, marketing, Meta ads and social media – with brain-puzzle gates between chapters.">
+<style>
+/* VOICE: a friendly arcade hall – each cabinet is a game that teaches a real skill.
+   IDEA: a row of arcade cabinets, each with its own screen colour and a short promise.
+   PICTURE: the cabinets themselves, drawn as cards with a glowing screen.
+   COLOUR and TYPE: night-ink hall, each cabinet in its game's colour, white text; heavy system sans.
+   LAYOUT: hero line, then a grid of 7 cabinets, then how-to and footer. */
+:root{color-scheme:dark;--bg:#12131c;--ink:#f3f4fb;--soft:#a9adc4;--panel:#1c1e2b;--line:#2c2f44}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(20px,4vw,56px) max(4vw,16px)}
+h1{font:900 clamp(34px,6vw,64px)/1 system-ui,sans-serif;margin:0 0 12px;letter-spacing:-1px}
+h1 span{color:#ffd23f}
+.lead{max-width:680px;color:var(--soft);font-size:clamp(16px,2vw,19px);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.cab{display:flex;flex-direction:column;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:22px;overflow:hidden;border:2px solid var(--line);transition:transform .15s,border-color .15s}
+.cab:hover,.cab:focus-visible{transform:translateY(-4px);border-color:var(--c);outline:none}
+.scr{height:130px;background:var(--c);display:grid;place-items:center;font:900 26px/1.05 system-ui;color:#fff;text-align:center;padding:12px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.body{padding:16px 18px 18px}
+.body small{color:var(--c);font-weight:800}
+.body h2{margin:4px 0 6px;font-size:20px}
+.body p{margin:0;color:var(--soft);font-size:15px}
+.play{display:inline-block;margin-top:12px;font-weight:800;color:var(--c)}
+.how{margin-top:40px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.how div{background:var(--panel);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.how b{display:block;margin-bottom:4px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.hire{flex:none;background:#ffd23f;color:#12131c;font-weight:900;text-decoration:none;padding:11px 18px;border-radius:999px;margin-top:6px}
+.hire:hover,.hire:focus-visible{background:#fff;outline:none}
+.contact{margin-top:44px;background:linear-gradient(135deg,#232640,#1c1e2b);border:2px solid #ffd23f;border-radius:26px;padding:clamp(22px,4vw,40px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;scroll-margin-top:20px}
+.contact h2{font:900 clamp(26px,4vw,40px)/1.05 system-ui;margin:0 0 10px}
+.contact h2 span{color:#ffd23f}
+.contact p{color:var(--soft);margin:0 0 16px}
+.contact ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.contact li{padding-left:22px;position:relative}
+.contact li:before{content:"";position:absolute;left:0;top:.55em;width:10px;height:10px;border-radius:3px;background:#ffd23f}
+.btns{display:grid;gap:10px;align-content:center}
+.btns a{display:block;text-align:center;text-decoration:none;font-weight:800;padding:14px 16px;border-radius:14px;border:2px solid var(--line);color:var(--ink);background:var(--panel)}
+.btns a.main{background:#ffd23f;border-color:#ffd23f;color:#12131c}
+.btns a.main[data-link="whatsapp"]{background:#25d366;border-color:#25d366;color:#0b2416}
+.btns a:hover,.btns a:focus-visible{border-color:#ffd23f;outline:none}
+.mailbox{display:none;background:#12131c;border:2px solid #ffd23f;border-radius:14px;padding:12px;gap:8px}
+.mailbox.open{display:grid}
+.mailbox .addr{display:flex;gap:8px;align-items:center;background:var(--panel);border-radius:10px;padding:8px 10px}
+.mailbox .addr span{flex:1;font-weight:800;word-break:break-all;user-select:all}
+.mailbox button,.btns button{font:inherit;font-weight:800;cursor:pointer;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 12px}
+.btns>button{padding:14px 16px;border-radius:14px}
+.btns>button.main{background:#ffd23f;border-color:#ffd23f;color:#12131c}
+.mailbox button:hover,.btns button:hover,.mailbox button:focus-visible,.btns button:focus-visible{border-color:#ffd23f;outline:none}
+.mailbox .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mailbox .opts a{padding:10px;font-size:14px;border-radius:10px}
+.mailbox .opts a.wide{grid-column:1/-1}
+.mailbox .hint{font-size:13px;color:var(--soft);text-align:center}
+.btns small{color:var(--soft);text-align:center}
+@media(max-width:760px){.contact{grid-template-columns:1fr}}
+footer{margin-top:40px;color:var(--soft);font-size:14px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:760px){.how{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Marketing <span>Arcade</span></h1><a class="hire" href="#contact">Need SEO or ads help?</a></div>
+  <p class="lead">Seven free browser games that teach SEO, digital marketing, marketing, Meta ads and social media. Every game is split into chapters, with a brain puzzle you must solve between them. No sign-up, works on phone and computer.</p>
+  <div class="grid">
+    <a class="cab" href="SEO_Quest.html" style="--c:#2340d8"><div class="scr">SEO QUEST</div><div class="body"><small>SEO · 7 chapters</small><h2>Climb from #50 to #1</h2><p>90 questions from basics to technical SEO, with hearts, combos and a boss level.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Rank_Racer.html" style="--c:#ff6b1a"><div class="scr">RANK RACER</div><div class="body"><small>SEO · 3 laps</small><h2>Race rival shops to #1</h2><p>Fix real website incidents with action cards – and dodge the trap cards.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Traffic_Detective.html" style="--c:#d23a2f"><div class="scr">TRAFFIC DETECTIVE</div><div class="body"><small>SEO troubleshooting · 5 cases</small><h2>Who killed the traffic?</h2><p>Inspect evidence, name the culprit and prescribe the fix.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Growth_Sprint.html" style="--c:#12b5a5"><div class="scr">GROWTH SPRINT</div><div class="body"><small>Digital marketing · 4 quarters</small><h2>Run a startup's first year</h2><p>12 monthly decisions, a live funnel and metric labs: CTR, CPA, ROAS, CLV.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Pitch_Night.html" style="--c:#a5122a"><div class="scr">PITCH NIGHT</div><div class="body"><small>Marketing · 3 acts</small><h2>Win over four investors</h2><p>Strategy, branding, pricing and customers – plus a buzzer round.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Ad_Studio_Meta_Ads.html" style="--c:#1858f0"><div class="scr">AD STUDIO</div><div class="body"><small>Meta ads · 5 clients</small><h2>Build and fix campaigns</h2><p>Objective, audience, budget, creative – launch, read the results, diagnose.</p><span class="play">Play →</span></div></a>
+    <a class="cab" href="Feed_Frenzy.html" style="--c:#00a892"><div class="scr">FEED FRENZY</div><div class="body"><small>Social media · 5 platforms</small><h2>Post or rework?</h2><p>Instagram, TikTok, LinkedIn, Telegram and YouTube Shorts – decide fast, then build the post.</p><span class="play">Play →</span></div></a>
+  </div>
+  <section class="how">
+    <div><b>Chapters + brain gates</b>Each game moves in chapters. Between chapters you solve a puzzle – memory, word scramble, sliding tiles, Simon, number logic or odd one out.</div>
+    <div><b>Learn from every answer</b>Every choice explains why, so you learn even when you're wrong. Missed answers are listed at the end.</div>
+    <div><b>Your progress stays on your device</b>Scores are saved in your browser. Nothing is sent anywhere.</div>
+  </section>
+  <section class="contact" id="contact">
+    <div>
+      <h2>Like the games? <span>Let's grow your business for real.</span></h2>
+      <p>I'm <b data-c="name"></b><span data-c="role"></span>. I built this arcade to teach marketing – and I do the same work for real businesses.</p>
+      <ul>
+        <li>SEO audit: find what's holding your site back in Google</li>
+        <li>Technical SEO fixes: speed, indexing, languages, redirects</li>
+        <li>Content and keyword plan for your products or services</li>
+        <li>Meta ads setup and review: objective, audience, tracking</li>
+        <li>Social media plan: Instagram, TikTok, LinkedIn, Telegram</li>
+      </ul>
+    </div>
+    <div class="btns">
+      <a class="main" data-link="whatsapp" href="#">Message me on WhatsApp</a>
+      <button type="button" id="mailBtn" aria-expanded="false" aria-controls="mailBox">Email me</button>
+      <div class="mailbox" id="mailBox">
+        <div class="addr"><span id="mailAddr"></span><button type="button" id="copyBtn">Copy</button></div>
+        <div class="opts">
+          <a id="gmailLink" href="#" target="_blank" rel="noopener">Write in Gmail</a>
+          <a id="outlookLink" href="#" target="_blank" rel="noopener">Write in Outlook</a>
+          <a id="appLink" class="wide" href="#">Use my email app</a>
+        </div>
+        <div class="hint" id="mailHint">Choose how you want to write, or copy my address.</div>
+      </div>
+      <a data-link="linkedin" href="#" target="_blank" rel="noopener">Connect on LinkedIn</a>
+      <small>Free 15-minute first call. Replies within 24 hours.</small>
+    </div>
+  </section>
+  <footer>Made for learning. Businesses in the games are fictional unless stated; numbers are invented for practice. Platform names belong to their owners; this site isn't affiliated with Google or Meta.</footer>
+</div>
+<script>
+/* ===== EDIT ONLY THIS BLOCK ===== */
+var CONTACT = {
+  name:     "",
+  role:     "an SEO and digital marketing specialist in Istanbul",
+  whatsapp: "",          /* country code + number, digits only, no + or spaces */
+  email:    "kayyarmustafa@gmail.com",
+  linkedin: "",
+  message:  "Hi! I played Marketing Arcade and I'd like help with my SEO / ads."
+};
+/* ================================ */
+(function(){
+  var nm=document.querySelector('[data-c="name"]'), rl=document.querySelector('[data-c="role"]');
+  nm.textContent=CONTACT.name||''; rl.textContent=(CONTACT.name?', ':'')+CONTACT.role;
+  var links={
+    whatsapp: CONTACT.whatsapp && 'https://wa.me/'+CONTACT.whatsapp.replace(/\D/g,'')+'?text='+encodeURIComponent(CONTACT.message),
+    linkedin: CONTACT.linkedin
+  };
+  document.querySelectorAll('[data-link]').forEach(function(a){
+    var u=links[a.dataset.link];
+    if(u){a.href=u}else{a.remove()}
+  });
+  /* Email: works with or without an email app installed */
+  var mailBtn=document.getElementById('mailBtn'), box=document.getElementById('mailBox');
+  if(!CONTACT.email){mailBtn.remove();box.remove();}
+  else{
+    var subj='Marketing Arcade – help with SEO / ads', e=encodeURIComponent;
+    document.getElementById('mailAddr').textContent=CONTACT.email;
+    document.getElementById('gmailLink').href='https://mail.google.com/mail/?view=cm&fs=1&to='+e(CONTACT.email)+'&su='+e(subj)+'&body='+e(CONTACT.message);
+    document.getElementById('outlookLink').href='https://outlook.live.com/mail/0/deeplink/compose?to='+e(CONTACT.email)+'&subject='+e(subj)+'&body='+e(CONTACT.message);
+    document.getElementById('appLink').href='mailto:'+CONTACT.email+'?subject='+e(subj)+'&body='+e(CONTACT.message);
+    mailBtn.addEventListener('click',function(){
+      var open=box.classList.toggle('open'); mailBtn.setAttribute('aria-expanded',open);
+    });
+    var hint=document.getElementById('mailHint'), copyBtn=document.getElementById('copyBtn');
+    function copied(ok){copyBtn.textContent=ok?'Copied ✓':'Copy';hint.textContent=ok?'Address copied – paste it into any email.':'Select the address above and copy it.';}
+    copyBtn.addEventListener('click',function(){
+      var t=CONTACT.email;
+      if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){copied(true)},fallback)}else{fallback()}
+      function fallback(){
+        var ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();var ok=false;try{ok=document.execCommand('copy')}catch(x){}
+        document.body.removeChild(ta);
+        if(!ok){var r=document.createRange();r.selectNodeContents(document.getElementById('mailAddr'));var sel=getSelection();sel.removeAllRanges();sel.addRange(r);}
+        copied(ok);
+      }
+    });
+  }
+  var first=document.querySelector('.btns > a, .btns > button');
+  if(first&&!document.querySelector('.btns .main'))first.classList.add('main');
+})();
+</script>
+</body>
+</html>

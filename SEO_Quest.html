@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SEO Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful arcade, but the lessons are real and exact.
+   IDEA: a handheld game where a little crawler robot climbs the results page from #50 to #1.
+   PICTURE: the rank ladder with the robot sprite on the play screen; a world map of 7 lands on the home screen.
+   COLOUR and TYPE: cobalt field, white cartridge panels, sunshine yellow and hot pink; Press Start 2P titles, Nunito body.
+   LAYOUT: map grid of worlds; in play, ladder left + question card right, stacked on phones. */
+:root{color-scheme:light dark;
+--field:light-dark(#2340d8,#121c5c);--panel:light-dark(#ffffff,#1a2150);--ink:light-dark(#141938,#eef0ff);--soft:light-dark(#5a6290,#a9b0de);
+--line:light-dark(#d9ddf3,#2e3770);--sun:#ffd23f;--pink:#ff4f9a;--ok:#22b573;--bad:#ff5a4e;--chip:light-dark(#eef1ff,#232c66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 48px}
+.px{font-family:"Press Start 2P",monospace;letter-spacing:0}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;color:#fff;margin-bottom:18px}
+header h1{font-size:clamp(18px,3.2vw,28px);margin:0;line-height:1.3}
+header h1 span{color:var(--sun)}
+.hud{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;font-weight:800;color:#fff;white-space:nowrap}
+.pill b{color:var(--sun)}
+.card{background:var(--panel);border-radius:22px;padding:clamp(18px,2.6vw,30px);box-shadow:0 8px 0 rgba(0,0,0,.22)}
+.intro{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center;margin-bottom:22px}
+.intro h2{font-size:clamp(15px,2.2vw,20px);line-height:1.5;margin:0 0 12px}
+.intro p{margin:0 0 10px;color:var(--soft)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.rules div{background:var(--chip);border-radius:12px;padding:8px 12px;font-size:14px}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.world{position:relative;text-align:left;border:0;cursor:pointer;background:var(--panel);color:var(--ink);border-radius:20px;padding:18px 18px 16px;box-shadow:0 6px 0 rgba(0,0,0,.22);font:inherit;transition:transform .15s}
+.world:hover:not(:disabled),.world:focus-visible{transform:translateY(-3px);outline:3px solid var(--sun)}
+.world:disabled{cursor:not-allowed;opacity:.55}
+.world.gate{background:repeating-linear-gradient(135deg,var(--panel) 0 14px,var(--chip) 14px 28px);border:3px dashed var(--sun)}.world.gate.done{border-style:solid;border-color:var(--ok)}
+.world .num{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:12px;color:#fff;font-size:14px;margin-bottom:10px}
+.world h3{margin:0 0 4px;font-size:18px}
+.world p{margin:0 0 10px;color:var(--soft);font-size:14px}
+.stars{font-size:20px;letter-spacing:3px;color:var(--line)} .stars .on{color:var(--sun);text-shadow:0 1px 0 #c79a00}
+.lock{position:absolute;top:16px;right:16px;font-size:12px;color:var(--soft)}
+.play{display:grid;grid-template-columns:230px minmax(0,1fr);gap:18px;align-items:start}
+.ladder{background:var(--panel);border-radius:22px;padding:14px;box-shadow:0 6px 0 rgba(0,0,0,.22);position:relative}
+.ladder svg{width:100%;height:auto;display:block}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.hearts{font-size:22px;letter-spacing:2px;color:var(--bad)} .hearts .off{color:var(--line)}
+.prog{height:12px;background:var(--chip);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--sun));width:0;transition:width .3s}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--chip);color:var(--soft);margin-right:6px}
+.q{font-size:clamp(18px,2.2vw,22px);font-weight:800;line-height:1.35;margin:10px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 16px/1.35 Nunito,sans-serif;cursor:pointer}
+.opt:hover:not(:disabled),.opt:focus-visible{border-color:var(--field);outline:none;box-shadow:0 0 0 3px var(--sun)}
+.opt kbd{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--chip);font:12px "Press Start 2P",monospace;color:var(--soft)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--panel))}
+.opt.gone{opacity:.25}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;border:0;font:800 15px Nunito,sans-serif;cursor:pointer;background:var(--chip);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.go{background:var(--pink);color:#fff;box-shadow:0 4px 0 #b8226a}
+.btn.sun{background:var(--sun);color:#3a2b00;box-shadow:0 4px 0 #c79a00}
+.btn:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 16%,var(--panel));border:2px solid var(--ok)}
+.fb.no{background:color-mix(in srgb,var(--bad) 13%,var(--panel));border:2px solid var(--bad)}
+.fb h4{margin:0 0 6px;font-size:13px}
+.fb p{margin:0 0 6px}
+.hint{display:none;margin-top:12px;background:var(--chip);border-radius:12px;padding:10px 14px;font-size:15px}
+.hint.show{display:block}
+.combo{color:var(--pink);font-weight:800}
+.end{text-align:center;max-width:760px;margin:0 auto}
+.end h2{font-size:clamp(16px,2.6vw,22px);line-height:1.5}
+.big{font-size:44px;letter-spacing:8px}
+.miss{text-align:left;margin-top:18px}
+.miss div{border-top:1px solid var(--line);padding:10px 0;font-size:15px}
+.miss b{display:block}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-250%);background:var(--sun);color:#3a2b00;font-weight:800;padding:10px 18px;border-radius:14px;transition:transform .3s;z-index:9}
+.toast.show{transform:translate(-50%,0)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:8}
+.foot{color:rgba(255,255,255,.8);font-size:13px;margin-top:22px;text-align:center}
+.foot button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
+@media(max-width:760px){.intro{grid-template-columns:1fr}.play{grid-template-columns:1fr}.ladder{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center}.ladder svg{max-height:200px}.rules{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast"></div>
+<div class="wrap">
+  <header>
+    <h1 class="px">SEO <span>QUEST</span></h1>
+    <div class="hud">
+      <span class="pill">Rank: <b id="rank">Rookie</b></span>
+      <span class="pill">XP <b id="xp">0</b></span>
+      <span class="pill">Stars <b id="starsTotal">0</b>/21</span>
+    </div>
+  </header>
+  <main id="app"></main>
+  <div class="foot">Questions follow <i>The SEO Expert Handbook</i> (Nov 2026). Progress is saved in this browser. <button id="reset">Reset progress</button></div>
+</div>
+<script>
+const Brain=(()=>{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TYPES=[["memory","Memory match","Flip two cards at a time. Match each term with its meaning."],["scramble","Word scramble","Tap the letters in the right order to rebuild each word."],["slide","Sliding puzzle","Slide the tiles into order 1–8, with the gap at the end."],["simon","Simon sequence","Watch the lights, then repeat the pattern. Reach a sequence of 6."],["sequence","Number logic","Find the next number in each series. Get 3 in a row."],["odd","Odd one out","Three rounds: pick the item that doesn't belong."]];
+const css=`.bg{background:var(--panel);color:var(--ink);border-radius:22px;padding:clamp(18px,2.6vw,30px);margin-top:14px;border:3px dashed var(--bga)}
+.bg .bgk{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bga);color:#fff}
+.bg h2{margin:10px 0 4px;font-size:clamp(20px,2.6vw,26px);line-height:1.2}.bg .bgi{margin:0 0 14px;color:var(--soft)}
+.bgst{font-weight:800;margin:12px 0 0;min-height:24px}
+.bgbtn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;background:var(--bga);color:#fff;margin:12px 8px 0 0}
+.bgbtn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bgbtn:focus-visible,.bgc:focus-visible,.bgl:focus-visible,.bgt:focus-visible,.bgp:focus-visible,.bgo:focus-visible{outline:3px solid var(--bga);outline-offset:2px}
+.bgm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px}
+.bgc{min-height:86px;border-radius:14px;border:2px solid var(--line);background:var(--bga);color:transparent;font:800 14px/1.25 system-ui;padding:8px;cursor:pointer;transition:transform .2s,background .2s}
+.bgc.up,.bgc.ok{background:var(--panel);color:var(--ink)}.bgc.ok{border-color:#18a86b;cursor:default}
+.bgw{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:6px;min-height:46px;margin:6px 0}
+.bgls{display:flex;flex-wrap:wrap;gap:8px}
+.bgl{width:48px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:900 22px system-ui;cursor:pointer}
+.bgl:disabled{opacity:.25}
+.bgs{display:grid;grid-template-columns:repeat(3,74px);gap:8px}
+.bgt{height:74px;border-radius:14px;border:0;background:var(--bga);color:#fff;font:900 28px system-ui;cursor:pointer;transition:transform .12s}
+.bgt.e{background:transparent;cursor:default}
+.bgsim{display:grid;grid-template-columns:repeat(2,110px);gap:12px}
+.bgp{height:110px;border-radius:20px;border:0;cursor:pointer;opacity:.45;transition:opacity .15s,transform .15s}
+.bgp.on{opacity:1;transform:scale(1.05)}
+.bgq{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:2px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.bgos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bgo{min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px/1.3 system-ui;cursor:pointer;padding:8px}
+.bgo.r{border-color:#18a86b;background:color-mix(in srgb,#18a86b 14%,var(--panel))}.bgo.x{border-color:#e5484d}
+.bgr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;padding:10px 12px;background:var(--panel);border-radius:16px}
+.bgr .rl{font-weight:800;font-size:13px;color:var(--soft);margin-right:4px}
+.bgr .ri{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font:800 13px system-ui;border:2px solid var(--line);background:var(--panel);color:var(--soft);white-space:nowrap}
+.bgr .ri.g{border-style:dashed;border-color:var(--bga,#6b4cff)}
+.bgr .ri.done{background:color-mix(in srgb,#18a86b 15%,var(--panel));border-color:#18a86b;color:var(--ink)}
+.bgr .ri.now{background:var(--bga,#6b4cff);border-color:var(--bga,#6b4cff);color:#fff}
+.bgr button.ri{cursor:pointer}.bgr button.ri:hover{color:var(--ink)}
+.bgr .ar{color:var(--soft);font-weight:800}
+@media(max-width:600px){.bgm{grid-template-columns:repeat(3,minmax(0,1fr))}.bgos{grid-template-columns:repeat(2,minmax(0,1fr))}.bgs{grid-template-columns:repeat(3,64px)}.bgt{height:64px}.bgsim{grid-template-columns:repeat(2,96px)}.bgp{height:96px}}`;
+function inject(){if(!document.getElementById("bgcss")){const s=document.createElement("style");s.id="bgcss";s.textContent=css;document.head.appendChild(s)}}
+function gate(el,cfg,done){
+  inject();const t=TYPES[cfg.n%TYPES.length];el.style.setProperty("--bga",cfg.accent||"#6b4cff");
+  el.innerHTML=`<section class="bg"><span class="bgk">Brain gate ${cfg.n+1} · ${t[1]}</span><h2>${esc(cfg.title||"Solve the puzzle to unlock the next chapter")}</h2><p class="bgi">${t[2]}</p><div id="bga"></div><div class="bgst" id="bgst" role="status"></div><div id="bgb"></div></section>`;
+  const A=el.querySelector("#bga"),st=m=>el.querySelector("#bgst").textContent=m;
+  const win=msg=>{st(msg||"Gate open!");el.querySelector("#bgb").innerHTML=`<button class="bgbtn" id="bgnext">${esc(cfg.next||"Enter the next chapter →")}</button>`;const b=el.querySelector("#bgnext");b.onclick=done;b.focus()};
+  const retry=()=>{el.querySelector("#bgb").innerHTML=`<button class="bgbtn g" id="bgr">Try again</button>`;el.querySelector("#bgr").onclick=()=>gate(el,cfg,done)};
+  ({memory,scramble,slide,simon,sequence,odd})[t[0]](A,cfg,st,win,retry);
+}
+function memory(A,cfg,st,win){
+  const pairs=shuf(cfg.pairs).slice(0,6);const cards=shuf(pairs.flatMap((p,i)=>[[i,p[0]],[i,p[1]]]));let open=[],found=0,moves=0,busy=false;
+  A.innerHTML=`<div class="bgm">${cards.map((c,k)=>`<button class="bgc" data-k="${k}" aria-label="Hidden card">${esc(c[1])}</button>`).join("")}</div>`;
+  const bs=[...A.querySelectorAll(".bgc")];
+  bs.forEach(b=>b.onclick=()=>{if(busy||b.classList.contains("up")||b.classList.contains("ok"))return;b.classList.add("up");b.setAttribute("aria-label",b.textContent);open.push(b);
+    if(open.length===2){moves++;const[a,c]=open;if(cards[+a.dataset.k][0]===cards[+c.dataset.k][0]){a.classList.add("ok");c.classList.add("ok");open=[];found++;st(`Pairs ${found}/6 · moves ${moves}`);if(found===6)win(`All pairs found in ${moves} moves – gate open!`)}
+      else{busy=true;st(`Pairs ${found}/6 · moves ${moves}`);setTimeout(()=>{a.classList.remove("up");c.classList.remove("up");a.setAttribute("aria-label","Hidden card");c.setAttribute("aria-label","Hidden card");open=[];busy=false},950)}}});
+}
+function scramble(A,cfg,st,win){
+  const words=shuf(cfg.words).slice(0,3);let wi=0;
+  const show=()=>{const [w,clue]=words[wi];const W=w.toUpperCase();let letters;do{letters=shuf(W.split(""))}while(letters.join("")===W&&W.length>2);let typed=[];
+    A.innerHTML=`<p><b>Word ${wi+1} of 3.</b> Clue: ${esc(clue)}</p><div class="bgw" id="bgw" aria-live="polite">${"_ ".repeat(W.length)}</div><div class="bgls">${letters.map((l,k)=>`<button class="bgl" data-k="${k}">${esc(l)}</button>`).join("")}</div><button class="bgbtn g" id="bgu">Undo</button>`;
+    const draw=()=>{A.querySelector("#bgw").textContent=typed.map(k=>letters[k]).join("")+" _".repeat(W.length-typed.length)};
+    A.querySelectorAll(".bgl").forEach(b=>b.onclick=()=>{typed.push(+b.dataset.k);b.disabled=true;draw();if(typed.length===W.length){const g=typed.map(k=>letters[k]).join("");if(g===W){wi++;st(`"${W}" – correct!`);if(wi===3)setTimeout(()=>{A.innerHTML="";win("All three words rebuilt – gate open!")},500);else setTimeout(show,700)}else{st("Not quite – the letters reset.");setTimeout(()=>{typed=[];A.querySelectorAll(".bgl").forEach(x=>x.disabled=false);draw()},600)}}});
+    A.querySelector("#bgu").onclick=()=>{const k=typed.pop();if(k!==undefined){A.querySelector(`.bgl[data-k="${k}"]`).disabled=false;draw()}};};
+  show();
+}
+function slide(A,cfg,st,win){
+  let b=[1,2,3,4,5,6,7,8,0],moves=0;const nb=i=>[i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].filter(x=>x>=0&&x<9);
+  let last=-1;for(let s=0;s<80;s++){const z=b.indexOf(0);const opts=nb(z).filter(x=>x!==last);const m=opts[Math.floor(Math.random()*opts.length)];[b[z],b[m]]=[b[m],b[z]];last=z}
+  if(b.join()==="1,2,3,4,5,6,7,8,0")[b[7],b[8]]=[b[8],b[7]];
+  const draw=()=>{A.innerHTML=`<div class="bgs">${b.map((v,i)=>v?`<button class="bgt" data-i="${i}" aria-label="Tile ${v}">${v}</button>`:`<div class="bgt e"></div>`).join("")}</div>`;
+    A.querySelectorAll(".bgt[data-i]").forEach(t=>t.onclick=()=>{const i=+t.dataset.i,z=b.indexOf(0);if(!nb(z).includes(i))return;[b[z],b[i]]=[b[i],b[z]];moves++;st(`Moves: ${moves}`);if(b.join()==="1,2,3,4,5,6,7,8,0"){draw();A.querySelectorAll(".bgt").forEach(x=>x.disabled=true);win(`Solved in ${moves} moves – gate open!`)}else draw()})};
+  draw();st("Tap a tile next to the gap to slide it.");
+}
+function simon(A,cfg,st,win,retry){
+  const cols=["#ff5a4e","#18a86b","#3d7bfd","#f2b632"];let seq=[],pos=0,lock=true;const goal=6;
+  A.innerHTML=`<div class="bgsim">${cols.map((c,i)=>`<button class="bgp" data-i="${i}" style="background:${c}" aria-label="Pad ${i+1}"></button>`).join("")}</div>`;
+  const pads=[...A.querySelectorAll(".bgp")];
+  const flash=(i,ms)=>{pads[i].classList.add("on");setTimeout(()=>pads[i].classList.remove("on"),ms)};
+  const play=()=>{lock=true;st(`Watch… (length ${seq.length})`);seq.forEach((v,k)=>setTimeout(()=>flash(v,420),700+k*650));setTimeout(()=>{lock=false;pos=0;st(`Your turn – repeat ${seq.length}`)},700+seq.length*650)};
+  const grow=()=>{seq.push(Math.floor(Math.random()*4));play()};
+  pads.forEach(p=>p.onclick=()=>{if(lock)return;const i=+p.dataset.i;flash(i,220);if(i!==seq[pos]){lock=true;st("Wrong pad – watch again.");setTimeout(play,900);return}pos++;if(pos===seq.length){if(seq.length>=goal){lock=true;win("Perfect memory – gate open!")}else{lock=true;st("Correct!");setTimeout(grow,700)}}});
+  seq=[0,1,2].map(()=>Math.floor(Math.random()*4));play();
+}
+function makeSeq(){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const k=r(0,5);let s,ans;
+  if(k===0){const a=r(2,9),d=r(3,9);s=[0,1,2,3].map(i=>a+d*i);ans=a+d*4}
+  else if(k===1){const a=r(2,4),m=r(2,3);s=[0,1,2,3].map(i=>a*m**i);ans=a*m**4}
+  else if(k===2){const o=r(1,3);s=[0,1,2,3].map(i=>(i+o)**2);ans=(4+o)**2}
+  else if(k===3){const a=r(1,3),b=r(2,4);s=[a,b];while(s.length<5)s.push(s.at(-1)+s.at(-2));ans=s.pop()}
+  else if(k===4){const a=r(1,6),p=r(2,5),q=r(6,10);s=[a];for(let i=0;i<4;i++)s.push(s.at(-1)+(i%2?q:p));ans=s.pop()}
+  else{const a=r(1,4);s=[0,1,2,3].map(i=>a+(i*(i+1))/2*r(1,1));ans=a+10}
+  const opts=new Set([ans]);while(opts.size<4){const d=ans+r(-6,6)*(Math.random()<.5?1:2);if(d!==ans&&d>0)opts.add(d)}
+  return [s,ans,shuf([...opts])];
+}
+function sequence(A,cfg,st,win,retry){
+  let n=0;const next=()=>{const [s,ans,opts]=makeSeq();
+    A.innerHTML=`<p><b>Series ${n+1} of 3</b></p><div class="bgq">${s.join(", ")}, ?</div><div class="bgos">${opts.map(o=>`<button class="bgo" data-v="${o}">${o}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(+x.dataset.v===ans)x.classList.add("r")});
+      if(+b.dataset.v===ans){n++;st(`Correct! ${n}/3`);if(n===3)setTimeout(()=>win("Three in a row – gate open!"),500);else setTimeout(next,800)}else{b.classList.add("x");st(`The answer was ${ans}. Three in a row needed – start again.`);n=0;setTimeout(next,1600)}})};
+  next();
+}
+function odd(A,cfg,st,win,retry){
+  const rounds=shuf(cfg.odd).slice(0,3);let i=0;
+  const show=()=>{const r=rounds[i];const items=shuf(r[0].map((x,k)=>[x,k===0]));
+    A.innerHTML=`<p><b>Round ${i+1} of 3.</b> Which one doesn't belong?</p><div class="bgos">${items.map(([x,o])=>`<button class="bgo" data-o="${o?1:0}">${esc(x)}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(x.dataset.o==="1")x.classList.add("r")});
+      if(b.dataset.o==="1"){i++;st("Right! "+r[1]);if(i===3)setTimeout(()=>win("Sharp eye – gate open!"),900);else setTimeout(show,1500)}
+      else{b.classList.add("x");st("Not that one. "+r[1]+" All 3 rounds needed – try again.");retry()}})};
+  show();
+}
+function road(items,cur,accent,practice){
+  inject();
+  return `<nav class="bgr" style="--bga:${accent}" aria-label="Chapters and brain gates"><span class="rl">${practice?"Chapters · tap a gate to practise:":"Progress:"}</span>${items.map((it,i)=>{
+    const st=i<cur?"done":i===cur?"now":"";const lab=it.g!==undefined?"Brain gate · "+TYPES[it.g%TYPES.length][1]:it.label;
+    const tag=practice&&it.g!==undefined?"button":"span";
+    return (i?'<span class="ar">→</span>':"")+`<${tag} class="ri ${it.g!==undefined?"g":""} ${st}" ${tag==="button"?`data-pg="${it.g}"`:""}>${i<cur?"✓ ":""}${esc(lab)}</${tag}>`}).join("")}</nav>`;
+}
+function practise(root,cfg,back){root.querySelectorAll("[data-pg]").forEach(btn=>btn.onclick=()=>{const c=Object.assign({},cfg,{n:+btn.dataset.pg,title:"Practice round – this puzzle appears between chapters",next:"Back to the start"});gate(root,c,back)})}
+return {gate,TYPES,road,practise};
+})();
+
+</script>
+<script>
+{
+const THEME={"pairs": [["301", "Permanent redirect"], ["404", "Page not found"], ["Canonical", "Preferred URL"], ["noindex", "Keep out of results"], ["CTR", "Clicks ÷ impressions"], ["LCP", "Main content load time"], ["hreflang", "Links language versions"], ["Backlink", "Link from another site"]], "words": [["SITEMAP", "A list of URLs for search engines"], ["CRAWLER", "The robot that downloads pages"], ["CANONICAL", "The preferred version of a page"], ["SNIPPET", "The text shown under a result"], ["ANCHOR", "The clickable words of a link"], ["INDEX", "Google's library of pages"]], "odd": [[["Bing Ads", "Googlebot", "Bingbot", "YandexBot"], "Bing Ads is advertising; the others are crawlers."], [["Follower count", "LCP", "INP", "CLS"], "LCP, INP and CLS are the Core Web Vitals."], [["noindex", "200", "301", "404"], "200, 301 and 404 are status codes; noindex is a robots directive."], [["Keyword stuffing", "Digital PR", "Linkable asset", "Unlinked mention"], "Keyword stuffing is spam; the others earn links."], [["Meta keywords tag", "Title tag", "H1", "Alt text"], "Google ignores the meta keywords tag."]]};
+const W=[
+{n:"Search Village",s:"Foundations · ch. 1–3",c:"#ff4f9a",q:[
+["mc","What does SEO mainly improve?",["Your unpaid (organic) visibility in search results","The price you pay for Google Ads clicks","Your social media follower count","How fast your hosting bill is paid"],"SEO = more and better visibility in unpaid results, for searches that matter to the business.",1,"Think 'organic'."],
+["tf","Running Google Ads makes your organic rankings go up.",["Myth","Fact"],"Ads and organic are separate systems. Paying for ads doesn't change organic rankings either way.",1,"Two separate systems."],
+["mc","What is the correct order of Google's five gates?",["Discover → Crawl → Render → Index → Rank","Crawl → Rank → Index → Discover → Render","Index → Discover → Crawl → Rank → Render","Rank → Render → Crawl → Index → Discover"],"First Google learns the URL exists, downloads it, runs it, files it in the index, and only then can rank it.",2,"You can't download what you haven't found."],
+["mc","A page that is NOT in Google's index…",["can never appear in search results","only ranks on page 2","shows only on mobile","appears automatically after 30 days"],"Not indexed = invisible. When a page gets no traffic, first ask: which gate is it stuck at?",2,"The index is Google's library."],
+["mc","How does Google discover new URLs?",["Links from pages it knows, and XML sitemaps","Only when you pay for indexing","From your Instagram followers","Only if you email Google"],"Links and sitemaps (plus URL inspection) are how URLs get discovered.",2,"Maps and roads."],
+["mc","What is an 'orphan page'?",["A page no other page links to","A page without images","A page in another language","A deleted page"],"Orphan pages may never be found. Every page that should rank needs internal links.",2,"Nobody points to it."],
+["case","Someone searches \"how to write an invoice\". What's the intent?",["Informational","Transactional","Navigational","Local"],"They want to learn. A guide or article wins, not a pricing page.",3,"Learn, buy, find a brand, or nearby?"],
+["case","Someone searches \"invoiceflow login\". What's the intent?",["Navigational","Informational","Commercial","Local"],"They want a specific site. Your login page should rank.",3,"They already know the brand."],
+["case","Google's top 10 for \"best invoicing software\" are all comparison lists. What should you create?",["A comparison page that's better than theirs","A short sales page for your product only","A company news post","A page repeating the keyword 50 times"],"Match the format Google already rewards, then make it better.",3,"Look at what already ranks."],
+["mc","Which block on the results page is NOT influenced by SEO?",["Sponsored ads","Local pack","Featured snippet","Organic results"],"Ads are paid placements. Everything else can be earned.",3,"It says 'Sponsored'."],
+["tf","Nobody can honestly guarantee a #1 ranking.",["Fact","Myth"],"Rankings depend on Google and competitors. Guarantees are a red flag.",1,"Who controls Google?"],
+["mc","How long do rewritten pages usually take to show an effect?",["About 2–8 weeks","About 1 hour","Exactly 1 year","Never – only new pages rank"],"Google must recrawl and reassess. That's why we wait ~28 days before judging a change.",1,"Weeks, not hours."]]},
+{n:"Console Castle",s:"Tools · ch. 4–5",c:"#7b5cff",q:[
+["mc","Which tool shows Google's own data on your clicks and impressions?",["Google Search Console","Ahrefs","Screaming Frog","Google Trends"],"Search Console is Google's own data for your site. Other tools estimate.",4,"It's from Google and it's free."],
+["mc","CTR means…",["Clicks ÷ impressions","Impressions ÷ clicks","Clicks × position","Visitors ÷ sales"],"Click-through rate: of everyone who saw you, how many clicked.",5,"Rate of clicks."],
+["mc","An average position of 15 means you're roughly…",["On page 2","In the top 3","On page 5","Not indexed"],"1–10 ≈ page 1, 11–20 ≈ page 2. It's an average, though.",5,"Ten results per page."],
+["case","A page sits at position 3 with 2,000 impressions but CTR is 0.5%. First fix?",["Rewrite its title and meta description","Delete the page","Buy backlinks","Change its URL"],"High position + low CTR = the result isn't attractive. The title and description sell the click.",5,"People see it but don't click."],
+["mc","A 'Doesn't match regex' filter with your brand names shows…",["Non-brand searches from people who didn't know you","Only your brand searches","Only ad clicks","Only mobile visits"],"Non-brand growth is the clearest proof SEO is working.",5,"Doesn't match the brand."],
+["mc","Which button asks Google to recrawl a page you just changed?",["Request indexing (URL inspection)","Removals","Disavow links","Delete sitemap"],"URL inspection → Request indexing. Limited per day – use it for important pages.",5,"It's in the URL X-ray tool."],
+["mc","Screaming Frog's free version crawls up to…",["500 URLs","50 URLs","5,000 URLs","Unlimited URLs"],"Enough for small sites; larger sites need the paid licence.",4,"Half a thousand."],
+["tf","Keyword difficulty from Ahrefs or Semrush is Google's official number.",["Myth","Fact"],"Third-party metrics are estimates. Compare within one tool only.",4,"Who made the number?"],
+["mc","The Generative AI report in Search Console shows…",["Impressions in AI features only – no clicks or queries","Every AI query people typed","Your revenue from AI","Backlinks from chatbots"],"It's a visibility signal for AI Overviews and AI Mode.",5,"Only one metric."],
+["mc","Best way to add a site to Search Console?",["Domain property, verified by DNS","A URL-prefix property for http only","Paste an Instagram link","Through Google Business Profile"],"A Domain property covers http/https, www and non-www together.",4,"Covers every version."],
+["mc","How long does Search Console keep performance data?",["16 months","7 days","Forever","5 years"],"Export monthly to keep a longer history.",5,"A bit more than a year."],
+["mc","Where do you see a penalty applied by a Google reviewer?",["Manual actions","Core Web Vitals","Links","Sitemaps"],"Manual actions shows the reason. Fix it, then send a reconsideration request.",27,"A human took action."]]},
+{n:"Crawler Caves",s:"Technical SEO · ch. 6–16",c:"#00a6a6",q:[
+["mc","robots.txt line \"Disallow: /cart\" means…",["Crawlers shouldn't crawl /cart","/cart is deleted","/cart is noindexed","/cart redirects to the home page"],"robots.txt controls crawling, not deletion or indexing.",6,"Don't go in."],
+["tf","Blocking a page in robots.txt guarantees it disappears from Google.",["Myth","Fact"],"A blocked URL can still be indexed from links. To keep it out, allow crawling and use noindex.",6,"Blocking crawling ≠ removing."],
+["mc","A product is deleted forever but a near-identical new model exists. What should the old URL return?",["301 to the new model","302 temporary redirect","200 with an empty page","500 server error"],"A permanent redirect moves visitors and ranking value to the closest match.",7,"Permanent move."],
+["mc","Old URL A → B → C is called…",["A redirect chain","A canonical loop","A soft 404","An orphan"],"Point A straight to C. Each hop slows things and weakens the signal.",7,"Links in a chain."],
+["case","Search Console says \"Crawled – currently not indexed\" for products with code-only names and no description. Fix?",["Improve them: real names, descriptions, internal links","Add noindex to them","Block them in robots.txt","Remove the sitemap"],"Google visited and judged them too thin. Make them worth indexing.",8,"Google saw them and wasn't impressed."],
+["case","A page returns 200 OK but just says \"No products found\". Search Console calls it…",["Soft 404","Server error (5xx)","Page with redirect","Blocked by robots.txt"],"'OK' status but looks empty = soft 404. Add content, or return a real 404/301.",8,"Pretends to be fine."],
+["mc","\"Alternate page with proper canonical tag\" usually means…",["Google indexed the URL the canonical points to – normal for variants","Your server crashed","You got a penalty","The page was hacked"],"Normal for sort/filter URLs. A problem only if a main page points its canonical elsewhere.",8,"It points to its 'real' version."],
+["mc","The canonical tag on /shoes?sort=price should point to…",["/shoes","/shoes?sort=price","The home page","/shoes?sort=name"],"Variants point to the clean main URL; the main URL points to itself.",9,"The clean version."],
+["mc","Usually the best structure for a multilingual site?",["Subfolders like /en/ and /ru/","?lang= parameters","One URL that switches by browser language","A new tiny domain for every keyword"],"Subfolders share the domain's authority and are easy to manage. Connect them with hreflang.",13,"Folders."],
+["case","/dresses shows English to English browsers and Turkish to everyone else. Problem?",["Google may see only one version – each language needs its own URL","None, it's ideal","It only affects ads","It makes the page faster"],"Googlebot mostly crawls from the US without a language. One URL = one language.",13,"What does Googlebot see?"],
+["mc","A 'good' LCP (loading) is…",["2.5 seconds or less","10 seconds or less","0.1 or less","200 ms or less"],"LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1.",12,"Two and a half."],
+["mc","CLS measures…",["How much the layout jumps while loading","How fast the server answers","How many links a page has","How long visitors stay"],"Reserve space for images and banners to stop layout shifts.",12,"Things moving under your finger."],
+["mc","Which speed data does Google use for ranking?",["Field data from real Chrome users","The PageSpeed lab score","Your own laptop test","The hosting company's claim"],"Lab data helps find causes; field data is what counts.",12,"Real people."],
+["case","Moving your shop to a new provider with different URLs. Most important SEO step?",["Load 301 redirects old → new on the new platform before launch","Delete all old URLs first","Only submit a new sitemap","Wait and see what happens"],"Redirects live on the platform that answers for your domain – set them up before switching.",15,"Old addresses must forward."],
+["mc","What belongs in an XML sitemap?",["Only live (200), indexable, canonical URLs","Every redirect and 404","Admin and cart pages","Images of the team only"],"A sitemap full of redirects and errors becomes unreliable.",6,"Only the good pages."],
+["mc","What happened to FAQ rich results in 2026?",["Google retired them in May 2026","Every site now gets them","Only shops get them","They require payment"],"Visible FAQs are still good content, but no FAQ rich result appears.",14,"Features come and go."]]},
+{n:"Content Coast",s:"Keywords & content · ch. 17–23",c:"#ff8a00",q:[
+["mc","A 'long-tail' keyword is…",["A longer, specific search with fewer searches and clearer intent","The most popular search in your niche","A misspelled keyword","A keyword only in ads"],"Long-tail searches are easier to win and convert better. Together they're most searches.",17,"Long and specific."],
+["mc","Quick-win keywords in Search Console are usually those where you rank…",["Around positions 5–20 with good impressions","Position 1 already","Position 90+","Not at all"],"Close to page 1 – a better page can push them up fast.",17,"Almost there."],
+["mc","Keyword clustering means…",["Grouping keywords one page can satisfy","Repeating keywords in a cluster","Buying keyword lists","Hiding keywords in the footer"],"One cluster = one page. Then map the cluster to a URL.",17,"Groups."],
+["mc","A good title tag is about…",["50–60 characters","5 characters","300 characters","Exactly 100 words"],"Longer titles get cut. Main keyword near the start, brand at the end.",18,"Fits in one line."],
+["tf","The meta description is a direct ranking factor.",["Myth","Fact"],"It doesn't rank by itself – it sells the click.",18,"Rank vs click."],
+["mc","How many H1 headings should a page normally have?",["One","None","Five","One per paragraph"],"One clear main headline matching the page topic.",18,"The main one."],
+["case","Two of your pages share impressions for \"toptan kazak\" and both sit around position 25. This is…",["Cannibalisation – merge or differentiate them","A penalty","Perfect coverage","A sitemap error"],"Your pages compete with each other. Merge (301) or give each its own intent.",18,"Your own pages fighting."],
+["mc","Which E-E-A-T letter does Google call most important?",["Trust","Experience","Expertise","Authoritativeness"],"Trust is at the centre: accurate, honest, safe.",19,"What makes you believe a site?"],
+["mc","Which is a 'Your Money or Your Life' (YMYL) topic?",["Dental implant treatment advice","A funny cat video","Football scores","A wallpaper gallery"],"Health, money and safety topics are held to a higher standard.",19,"Could bad info hurt someone?"],
+["case","A product is temporarily out of stock. What do you do with its page?",["Keep it live, mark it out of stock, show alternatives","Delete it","Redirect it to the home page","Add noindex"],"It'll be back – keep its rankings.",20,"It's coming back."],
+["mc","Google's three local ranking factors are…",["Relevance, distance, prominence","Price, colour, size","Ads, likes, shares","Age, domain, font"],"Match the search, be close, be known and reviewed.",21,"Fit, near, famous."],
+["case","Which of these breaks Google Business Profile rules?",["Adding 'best implant dentist' to the business name","Replying to every review","Uploading real photos","Choosing a precise category"],"Use the real business name only. Keyword stuffing can suspend the profile.",21,"Names must be real."],
+["mc","Image alt text is for…",["Describing the image for people who can't see it, and for search engines","Hiding keywords","Copyright notices","Making images load faster"],"Describe the image naturally.",22,"Accessibility first."],
+["mc","According to Google's 2026 guide, what do you need to appear in AI Overviews?",["Normal SEO: indexed, helpful, original content","An llms.txt file","Special AI schema","Content chopped into tiny chunks"],"Google says SEO is the foundation; those 'hacks' aren't needed.",23,"No secret AI tricks."],
+["tf","Content written with AI help is automatically penalised.",["Myth","Fact"],"Google judges helpfulness, not the tool. Mass-produced pages to rank are the problem.",19,"Quality, not tools."]]},
+{n:"Link Mountains",s:"Authority · ch. 24–25",c:"#e0115f",q:[
+["mc","A backlink is…",["A link on another website that points to yours","A link between your own pages","A broken link","A link inside an email"],"Search engines read backlinks as recommendations.",24,"From them to you."],
+["mc","Anchor text is…",["The clickable words of a link","The page's title tag","The URL ending","Alt text"],"Descriptive anchors tell Google what the target page is about.",24,"Where you click."],
+["case","Which link is most valuable for a food tour company?",["A link inside a respected food magazine's article","500 spam directory links","Footer links on unrelated foreign blogs","Links from comment spam"],"Relevance and trust beat numbers.",24,"Quality over quantity."],
+["mc","rel=\"sponsored\" is for…",["Paid or advertising links","Your best links","Links to competitors","Internal menu links"],"Paid links must be marked so they don't pass ranking value.",24,"Money involved."],
+["tf","Buying links that pass ranking value is fine if they're cheap.",["Myth","Fact"],"It's link spam under Google's policies and can bring a manual action.",24,"Price doesn't matter."],
+["case","A magazine mentions DARKMEN by name but without a link. Best move?",["Politely ask them to add a link","Report them to Google","Ignore it forever","Copy their article"],"Unlinked mentions are among the easiest links to earn.",24,"They already like you."],
+["mc","A 'linkable asset' is…",["Something worth citing: original data, a free tool, a template","A paid link package","A hidden link","A redirect chain"],"Create things people want to reference.",24,"Worth linking to."],
+["mc","Broken link building means…",["Suggesting your page to replace a dead link on another site","Breaking competitors' links","Deleting your own links","Using 404s on purpose"],"You help the site owner fix a problem and earn a link.",24,"Fix their dead link."],
+["mc","When should you use the disavow tool?",["After a manual action for links, or a known paid-link scheme","For every random spam link","Every week as routine","To hurt competitors"],"Google usually ignores random spam links on its own.",24,"Rarely."],
+["tf","Links in social media posts usually pass strong ranking value.",["Myth","Fact"],"They're mostly nofollow. Social helps indirectly: brand searches, visibility, mentions.",25,"nofollow…"],
+["mc","NAP stands for…",["Name, Address, Phone","New Article Page","No Advertising Policy","Navigation And Pagination"],"It must match everywhere: site, Business Profile, social, directories.",21,"Contact details."],
+["case","Your WhatsApp number differs on the site, Instagram and Business Profile. Why fix it?",["It confuses customers, Google and AI assistants","It's a ranking penalty by itself","It slows the website","It doesn't matter"],"Consistent details build trust and correct answers everywhere.",25,"One business, one number."],
+["mc","A TikTok search tip:",["Say and write the keyword in the caption and on screen","Use only emojis","Never write captions","Post only at 3 a.m."],"TikTok reads captions, on-screen text and speech.",25,"TikTok reads and listens."]]},
+{n:"Data Observatory",s:"Measure & manage · ch. 26–30",c:"#1f8fff",q:[
+["mc","The 28-day test is…",["Change once, wait ~28 days, compare after vs before","Change daily for 28 days","Publish 28 pages","Wait 28 minutes"],"One change at a time, then measure.",26,"Patience."],
+["mc","Best proof that SEO work is paying off?",["Growth in non-brand clicks and conversions","More brand searches only","More pages in the sitemap","A prettier logo"],"New customers finding you – and buying.",26,"New people, real results."],
+["case","Traffic dropped 30% this month. First question to ask?",["Is it real? Compare with the previous period and last year (season?)","Which plugin to install","How many backlinks to buy","Should we change the domain?"],"Then check brand vs non-brand, which pages, devices and recent changes.",28,"Check before you panic."],
+["mc","Manual action vs algorithmic drop:",["A manual action appears in Search Console with a reason","Both appear as emails only","Algorithmic drops always show a message","Neither can be fixed"],"Manual: fix → reconsideration request. Algorithmic: improve quality over time.",27,"One has a message."],
+["mc","'Scaled content abuse' is…",["Mass-producing pages mainly to manipulate rankings","Writing long articles","Using big images","Translating your site"],"Whether people or AI made them, many low-value pages made to rank are spam.",27,"Quantity to game Google."],
+["mc","Where do you check if a Google core update happened?",["Google Search Status Dashboard","Your Instagram feed","Google Ads billing","Screaming Frog settings"],"Official updates and incidents are listed there.",27,"Google's status page."],
+["mc","In an impact/effort matrix, a 'quick win' is…",["High impact, low effort","Low impact, high effort","High impact, high effort","Low impact, low effort"],"Do quick wins first while big bets are being built.",29,"Big result, little work."],
+["case","Traffic fell right after the developer released a new theme. What do you check first?",["Titles, noindex, canonicals and robots.txt on key pages","The office Wi-Fi","Competitors' Instagram","Your logo colour"],"Releases break SEO more often than anything else.",29,"What did the release touch?"],
+["mc","A good developer ticket includes…",["Where, problem, expected result, why, priority, how to verify","Only 'please fix SEO'","A screenshot of Google's logo","Nothing – tell them by phone"],"Clear tickets get fixed faster and correctly.",16,"Make it testable."],
+["tf","An agency guaranteeing 1,000 backlinks a month is a green flag.",["Myth","Fact"],"It's a red flag – almost certainly spam links.",29,"Too good to be true."],
+["mc","GA4 vs Search Console:",["GA4 = what visitors do on the site; GSC = what happens in Google","They're the same tool","GSC tracks sales","GA4 shows Google rankings"],"Use both: visibility in GSC, results in GA4.",26,"Inside vs outside your site."],
+["mc","UTM parameters on links help you…",["See which platform or campaign sent visitors","Rank higher","Hide pages from Google","Speed up pages"],"e.g. ?utm_source=instagram&utm_medium=social",25,"Tracking tags."]]},
+{n:"Dragon's Lair",s:"Boss · save DARKMEN's traffic",c:"#c0392b",q:[
+["case","DARKMEN has 3,823 404s, mostly deleted products. Best rule?",["301 the ones with traffic or links to the closest page; leave junk as 404","Redirect all 3,823 to the home page","Ignore them all","Recreate every deleted product"],"Save the value that exists; mass home-page redirects become soft 404s.",8,"Only the valuable ones."],
+["case","The sitemap lists 354 pages and no products. Fix?",["Ask the platform for a product sitemap with only live, indexable URLs","Submit the same sitemap 10 times","Add noindex to products","Delete the sitemap"],"The sitemap is how Google discovers products fast.",6,"Products are missing from the map."],
+["case","robots.txt contains \"# Sitemap: /sitemap.xml\". What's wrong?",["The # makes it a comment, so it's ignored","Nothing","It blocks the whole site","It deletes the sitemap"],"Remove the # and use the full https URL.",6,"What does # do?"],
+["case","Home page: lab score 44, LCP 13.2 s, but real users pass. Biggest fix you can do yourself today?",["Compress and resize the home banners","Change the domain","Remove all text","Buy a faster laptop"],"2.1 MB could be saved, mostly banners. Under 200 KB each.",12,"Heavy pictures."],
+["case","/triko gets only brand searches; /kazak gets all the non-brand knitwear searches. Decision?",["Keep /kazak and 301 /triko to it","Keep both competing","Delete /kazak","Noindex both"],"One page per main search; Google already trusts /kazak.",18,"Which one do buyers find?"],
+["case","/deneme is a test copy of /darkwin but brought 160 clicks. What now?",["301 /deneme to /darkwin","Delete it","Leave it as a duplicate","Noindex /darkwin"],"Deleting would throw the traffic away.",7,"Keep the traffic."],
+["case","Colour searches like \"vişne çürüğü kaban\" rank 6.7 but get 0 clicks. Fix?",["Put the colour in product names and titles","Remove colour pages","Buy ads only","Change the URL slugs"],"People don't click results that don't show what they searched.",20,"Say the colour."],
+["case","English pages still show Turkish buttons and product names. What is this?",["Weak localisation – translate templates and names","A penalty","Perfect hreflang","A speed issue"],"An English page should be fully English.",13,"Half-translated."],
+["case","Product markup is missing shippingDetails and a return policy. What do you do?",["Add them so products qualify for richer merchant listings","Ignore it – it's an error that blocks indexing","Remove all markup","Add fake reviews"],"They're warnings that limit rich results. Never fake data.",14,"Warnings, not errors."],
+["case","After 90 days, which number best shows the plan worked?",["Non-brand clicks going up","Total pages in the CMS","Number of meetings with the provider","Logo downloads"],"New buyers finding DARKMEN without knowing the name.",26,"People who didn't know you."]]}
+];
+const RANKS=[[0,"Rookie"],[200,"Crawler"],[500,"Indexer"],[900,"Ranker"],[1400,"Snippet Star"],[2000,"SEO Hero"]];
+let S={xp:0,best:{},gates:{}};
+try{const r=localStorage.getItem("seoquest");if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem("seoquest",JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rankOf=x=>RANKS.filter(r=>x>=r[0]).pop()[1];
+const totalStars=()=>Object.values(S.best).reduce((a,b)=>a+b,0);
+function hud(){$("#xp").textContent=S.xp;$("#rank").textContent=rankOf(S.xp);$("#starsTotal").textContent=totalStars()}
+function toast(t){const e=$("#toast");e.textContent=t;e.classList.add("show");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("show"),1800)}
+const starStr=n=>[1,2,3].map(i=>`<span class="${i<=n?"on":""}">★</span>`).join("");
+function home(){
+  hud();
+  app.innerHTML=`<section class="card intro"><div><h2 class="px">Climb from #50 to #1</h2>
+  <p>Seven chapters, one for each part of the handbook, with a brain gate between each. Answer correctly to push your crawler up the results page. Every answer explains <b>why</b>, with the chapter to reread.</p>
+  <div class="rules"><div>3 hearts per world – lose them all and you get a "manual action"</div><div>3 right in a row = ×2 XP, 5 in a row = ×3</div><div>One 50/50 and one hint per world</div><div>7 chapters. Pass one with 60%, then solve the brain gate after it to open the next</div></div></div>
+  <div>${robotSVG(170)}</div></section>
+  <section class="map">${W.map((w,i)=>{const g=S.gates||{};const cleared=k=>(S.best[k]||0)>0;
+   const open=i===0||(cleared(i-1)&&g[i-1]),st=S.best[i]||0;
+   let gate="";
+   if(i>0){const ready=cleared(i-1),done=!!g[i-1],T=Brain.TYPES[(i-1)%6];
+     gate=`<button class="world gate ${done?"done":""}" data-g="${i}" ${ready?"":"disabled"}><span class="num px" style="background:var(--ink)">G${i}</span><span class="lock">${done?"solved ✓ · replay":ready?"ready":"locked"}</span><h3>Brain gate ${i}</h3><p>${T[1]} – solve it to open ${esc(w.n)}</p></button>`}
+   return gate+`<button class="world" data-w="${i}" ${open?"":"disabled"}><span class="num px" style="background:${w.c}">${i+1}</span>${open?"":'<span class="lock">locked</span>'}<h3>Chapter ${i+1}: ${esc(w.n)}</h3><p>${esc(w.s)} · ${w.q.length} questions</p><div class="stars">${starStr(st)}</div></button>`}).join("")}</section>`;
+  app.querySelectorAll(".world[data-w]").forEach(b=>b.onclick=()=>start(+b.dataset.w));
+  app.querySelectorAll(".world[data-g]").forEach(b=>b.onclick=()=>{const w=+b.dataset.g;hud();Brain.gate(app,{n:w-1,accent:W[w].c,pairs:THEME.pairs,words:THEME.words,odd:THEME.odd,title:`Brain gate ${w}: unlock ${W[w].n}`,next:`Enter chapter ${w+1} →`},()=>{S.gates[w-1]=true;save();startWorld(w)})});
+}
+function robotSVG(h){return `<svg viewBox="0 0 120 120" height="${h}" role="img" aria-label="Crawler robot" style="display:block;margin:auto">
+<line x1="60" y1="14" x2="60" y2="30" stroke="#141938" stroke-width="4"/><circle cx="60" cy="11" r="7" fill="#ff4f9a"/>
+<rect x="24" y="30" width="72" height="56" rx="16" fill="#ffd23f" stroke="#141938" stroke-width="4"/>
+<rect x="34" y="42" width="52" height="26" rx="10" fill="#141938"/><circle cx="48" cy="55" r="6" fill="#5ff2c2"/><circle cx="72" cy="55" r="6" fill="#5ff2c2"/>
+<path d="M50 76 Q60 82 70 76" stroke="#141938" stroke-width="4" fill="none" stroke-linecap="round"/>
+<rect x="36" y="88" width="48" height="18" rx="6" fill="#2340d8" stroke="#141938" stroke-width="4"/>
+<path d="M30 112 h16 M74 112 h16" stroke="#141938" stroke-width="6" stroke-linecap="round"/></svg>`}
+let G;
+function start(w){
+  if(!S.gates)S.gates={};
+  if(w>0&&!S.gates[w-1]){hud();Brain.gate(app,{n:w-1,accent:W[w].c,pairs:THEME.pairs,words:THEME.words,odd:THEME.odd,title:`Brain gate: unlock ${W[w].n}`,next:`Enter ${W[w].n} →`},()=>{S.gates[w-1]=true;save();startWorld(w)});return}
+  startWorld(w);
+}
+function startWorld(w){
+  const qs=shuffle(W[w].q).map(q=>({t:q[0],q:q[1],ok:q[2][0],opts:q[0]==="tf"?["Fact","Myth"]:shuffle(q[2]),e:q[3],c:q[4],h:q[5]}));
+  G={w,qs,i:0,hearts:3,right:0,streak:0,xp:0,pos:50,fifty:true,hint:true,missed:[],done:false};
+  renderQ();
+}
+function ladder(){
+  const rows=[1,2,3,5,10,20,30,40,50];const y=p=>14+rows.findIndex(r=>r>=p)*30;
+  const clamp=Math.max(1,G.pos),ry=14+ (()=>{let k=0;while(k<rows.length-1&&rows[k]<clamp)k++;if(k===0)return 0;const a=rows[k-1],b=rows[k];return (k-1+(clamp-a)/(b-a))*30})();
+  return `<svg viewBox="0 0 200 290" role="img" aria-label="Your position: ${G.pos}">
+  <rect x="62" y="4" width="128" height="276" rx="12" fill="var(--chip)"/>
+  ${rows.map((r,k)=>`<g><line x1="70" x2="182" y1="${20+k*30}" y2="${20+k*30}" stroke="var(--line)" stroke-width="2"/><text x="176" y="${16+k*30}" text-anchor="end" font-family="Press Start 2P" font-size="10" fill="${r<=10?'var(--ink)':'var(--soft)'}">#${r}${r===10?' page 1':''}</text></g>`).join("")}
+  <g style="transition:transform .5s" transform="translate(0 ${ry})">${'<g transform="translate(4 -6) scale(.45)">'+robotSVG(120).replace(/<svg[^>]*>|<\/svg>/g,"")+'</g>'}</g></svg>
+  <div><div class="px" style="font-size:12px;margin-top:6px">Position <span style="color:var(--pink)">#${G.pos}</span></div><div style="color:var(--soft);font-size:14px;margin-top:6px">${G.pos<=1?"Top of Google!":G.pos<=10?"Page 1 – keep going!":"Climb to page 1"}</div></div>`;
+}
+function renderQ(){
+  const w=W[G.w],q=G.qs[G.i],n=G.qs.length;
+  app.innerHTML=`<section class="play"><aside class="ladder">${ladder()}</aside>
+  <article class="card"><div class="top"><button class="btn" id="quit">← Map</button><span class="px" style="font-size:11px;color:${w.c}">${esc(w.n)}</span>
+  <span class="hearts" aria-label="${G.hearts} hearts left">${[0,1,2].map(i=>`<span class="${i<G.hearts?"":"off"}">❤</span>`).join("")}</span></div>
+  <div class="prog"><i style="width:${G.i/n*100}%"></i></div>
+  <span class="tag">Question ${G.i+1}/${n}</span><span class="tag">${q.t==="tf"?"Myth or fact?":q.t==="case"?"Real case":"Quiz"}</span><span class="tag">XP ${G.xp}</span>${G.streak>=2?`<span class="combo">${G.streak} streak</span>`:""}
+  <div class="q">${esc(q.q)}</div>
+  <div class="opts">${q.opts.map((o,k)=>`<button class="opt" data-k="${k}"><kbd>${k+1}</kbd><span>${esc(o)}</span></button>`).join("")}</div>
+  <div class="tools"><button class="btn sun" id="fifty" ${G.fifty&&q.t!=="tf"?"":"disabled"}>50/50</button><button class="btn sun" id="hint" ${G.hint?"":"disabled"}>Ask Googlebot</button></div>
+  <div class="hint" id="hintBox">Googlebot whispers: ${esc(q.h)}</div>
+  <div class="fb" id="fb"></div></article></section>`;
+  $("#quit").onclick=home;
+  app.querySelectorAll(".opt").forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $("#fifty").onclick=()=>{G.fifty=false;$("#fifty").disabled=true;let wrong=[...app.querySelectorAll(".opt")].filter(b=>q.opts[+b.dataset.k]!==q.ok);shuffle(wrong).slice(0,2).forEach(b=>{b.classList.add("gone");b.disabled=true})};
+  $("#hint").onclick=()=>{G.hint=false;$("#hint").disabled=true;$("#hintBox").classList.add("show")};
+  G.locked=false;
+}
+function answer(k){
+  if(G.locked)return;G.locked=true;
+  const q=G.qs[G.i],btns=[...app.querySelectorAll(".opt")],good=q.opts[k]===q.ok;
+  btns.forEach(b=>{b.disabled=true;if(q.opts[+b.dataset.k]===q.ok)b.classList.add("right")});
+  if(good){G.right++;G.streak++;const m=G.streak>=5?3:G.streak>=3?2:1;const gain=10*m;G.xp+=gain;S.xp+=gain;G.pos=Math.max(1,Math.round(G.pos-49/G.qs.length));if(m>1)toast(`Combo ×${m}! +${gain} XP`)}
+  else{btns[k].classList.add("wrong");G.streak=0;G.hearts--;G.pos=Math.min(50,G.pos+3);G.missed.push(q)}
+  save();hud();
+  app.querySelector(".hearts").innerHTML=[0,1,2].map(i=>`<span class="${i<G.hearts?"":"off"}">❤</span>`).join("");
+  app.querySelector(".ladder").innerHTML=ladder();
+  const fb=$("#fb");fb.className="fb show "+(good?"ok":"no");
+  const last=G.i===G.qs.length-1||G.hearts<=0;
+  fb.innerHTML=`<h4 class="px">${good?"Correct!":"Not quite"}</h4><p>${good?"":`Answer: <b>${esc(q.ok)}</b>. `}${esc(q.e)}</p><p style="color:var(--soft);font-size:14px">Handbook chapter ${q.c}</p><button class="btn go" id="next">${last?"See results":"Next →"}</button>`;
+  $("#next").onclick=()=>{if(last)finish();else{G.i++;renderQ()}};$("#next").focus();
+}
+function finish(){
+  const n=G.qs.length,pct=G.right/n,dead=G.hearts<=0;
+  const st=dead?0:pct>=.9?3:pct>=.75?2:pct>=.6?1:0;
+  if(st>(S.best[G.w]||0))S.best[G.w]=st;
+  if(st===3&&!dead){S.xp+=50;toast("Perfect world bonus +50 XP")}
+  save();hud();
+  if(st>0)confetti();
+  const msg=dead?"Manual action! You ran out of hearts.":st===0?"Below 60% – Google didn't index this world yet.":st===3?"Position #1! You own this world.":"World cleared!";
+  app.innerHTML=`<section class="card end"><h2 class="px">${msg}</h2><div class="big stars">${starStr(st)}</div>
+  <p><b>${G.right}/${n}</b> correct · <b>+${G.xp}</b> XP · rank <b>${rankOf(S.xp)}</b></p>
+  <div class="tools" style="justify-content:center"><button class="btn go" id="again">Play again</button><button class="btn" id="map">World map</button>${st>0&&G.w<W.length-1?'<button class="btn sun" id="nextW">Next world →</button>':""}</div>
+  ${G.missed.length?`<div class="miss"><h3>Review what you missed</h3>${G.missed.map(q=>`<div><b>${esc(q.q)}</b>✓ ${esc(q.ok)} — ${esc(q.e)} <i>(ch. ${q.c})</i></div>`).join("")}</div>`:""}</section>`;
+  $("#again").onclick=()=>start(G.w);$("#map").onclick=home;const nw=$("#nextW");if(nw)nw.onclick=()=>start(G.w+1);
+}
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const c=$("#fx"),x=c.getContext("2d");c.width=innerWidth;c.height=innerHeight;
+  const cols=["#ffd23f","#ff4f9a","#5ff2c2","#ffffff","#7b5cff"];
+  const p=Array.from({length:140},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height*.5,v:2+Math.random()*4,r:Math.random()*6.28,s:5+Math.random()*7,c:cols[Math.floor(Math.random()*cols.length)]}));
+  let t=0;const step=()=>{x.clearRect(0,0,c.width,c.height);p.forEach(o=>{o.y+=o.v;o.r+=.1;x.save();x.translate(o.x+Math.sin(o.r)*8,o.y);x.rotate(o.r);x.fillStyle=o.c;x.fillRect(-o.s/2,-o.s/4,o.s,o.s/2);x.restore()});if(++t<180)requestAnimationFrame(step);else x.clearRect(0,0,c.width,c.height)};step();
+}
+document.addEventListener("keydown",e=>{if(!G||!app.querySelector(".opt"))return;const n=parseInt(e.key,10);if(n>=1&&n<=4){const b=app.querySelector(`.opt[data-k="${n-1}"]`);if(b&&!b.disabled)b.click()}});
+$("#reset").onclick=()=>{const b=$("#reset");if(b.dataset.c){S={xp:0,best:{},gates:{}};save();home();b.textContent="Reset progress";delete b.dataset.c}else{b.dataset.c=1;b.textContent="Click again to confirm reset"}};
+home();
+}
+</script>
+</body>
+</html>

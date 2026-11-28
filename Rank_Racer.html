@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rank Racer – SEO card race</title>
+<style>
+/* VOICE: race-day energy, but every move teaches a real SEO fix.
+   IDEA: a race on the results page – four websites in lanes, you play action cards to overtake.
+   PICTURE: the SERP racetrack with four cars and position flags, above your hand of cards.
+   COLOUR and TYPE: asphalt charcoal, chalk white, traffic-cone orange, lime finish flag; heavy system sans.
+   LAYOUT: track band on top, incident + hand below; stacks on phones. */
+:root{color-scheme:light dark;--bg:light-dark(#ecebe6,#141416);--asph:#26262b;--panel:light-dark(#ffffff,#1f1f24);--ink:light-dark(#18181b,#f2f2ee);--soft:light-dark(#62626b,#a8a8b0);--line:light-dark(#dcdbd4,#34343c);--cone:#ff6b1a;--lime:#b6f23a;--bad:#ff4d4d;--ok:#1fb86b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 40px}
+h1{font:900 clamp(26px,4vw,40px)/1.05 system-ui,"Segoe UI Black",sans-serif;margin:0;letter-spacing:-.5px}
+h1 span{color:var(--cone)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.pill{background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:5px 14px;font-weight:800;white-space:nowrap}
+.track{background:var(--asph);border-radius:20px;padding:16px 16px 12px;color:#fff;position:relative;overflow:hidden}
+.track:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(255,255,255,.05) 46px 48px)}
+.lane{position:relative;height:52px;border-bottom:2px dashed rgba(255,255,255,.2);display:flex;align-items:center}
+.lane:last-of-type{border-bottom:0}
+.flag{position:absolute;right:0;top:0;bottom:0;width:26px;background:repeating-conic-gradient(#fff 0 25%,#111 0 50%) 0 0/13px 13px;border-radius:4px}
+.car{position:absolute;display:flex;align-items:center;gap:8px;transition:left .8s cubic-bezier(.3,1.4,.5,1);white-space:nowrap}
+.car svg{flex:none}
+.car b{font-size:13px;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:8px}
+.car .pos{font-weight:900;color:var(--lime)}
+.scale{display:flex;justify-content:space-between;font-size:12px;opacity:.7;margin-top:6px;position:relative}
+.game{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;margin-top:16px}
+.incident{background:var(--panel);border-radius:20px;padding:clamp(16px,2.4vw,26px);border:3px solid var(--line)}
+.incident .k{font-size:13px;font-weight:800;color:var(--cone);text-transform:none}
+.incident h2{font-size:clamp(19px,2.3vw,24px);line-height:1.3;margin:6px 0 4px}
+.incident p{margin:0;color:var(--soft)}
+.hand{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.cardx{position:relative;text-align:left;border:0;border-radius:18px;padding:16px 14px 14px;min-height:170px;background:var(--panel);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 6px 0 var(--line);border:3px solid var(--line);transition:transform .15s}
+.cardx:hover:not(:disabled),.cardx:focus-visible{transform:translateY(-6px) rotate(-1deg);border-color:var(--cone);outline:none}
+.cardx .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:var(--cone);color:#fff;font-weight:900;font-size:18px;margin-bottom:10px}
+.cardx h3{margin:0 0 6px;font-size:17px;line-height:1.2}
+.cardx p{margin:0;font-size:14px;color:var(--soft)}
+.cardx kbd{position:absolute;top:12px;right:12px;font:800 12px system-ui;color:var(--soft)}
+.cardx.best{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--panel))}
+.cardx.okc{border-color:var(--lime)}
+.cardx.picked.bad{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,var(--panel))}
+.cardx:disabled{cursor:default}
+.res{border-radius:18px;padding:16px 18px;display:none}
+.res.show{display:block}
+.res.g{background:color-mix(in srgb,var(--ok) 15%,var(--panel));border:3px solid var(--ok)}
+.res.m{background:color-mix(in srgb,var(--lime) 20%,var(--panel));border:3px solid #8bbf1f}
+.res.b{background:color-mix(in srgb,var(--bad) 12%,var(--panel));border:3px solid var(--bad)}
+.res h3{margin:0 0 6px}
+.res p{margin:0 0 8px}
+.btn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;background:var(--cone);color:#fff;box-shadow:0 4px 0 #b84500}
+.btn.ghost{background:var(--panel);color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+.btn:focus-visible,.tf button:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+.center{text-align:center}
+.start{background:var(--panel);border-radius:22px;padding:clamp(18px,3vw,34px);margin-top:16px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center}
+.start ul{margin:10px 0 18px;padding-left:20px}.start li{margin-bottom:6px}
+.flash{background:var(--asph);color:#fff;border-radius:20px;padding:22px;text-align:center}
+.flash h2{color:var(--lime);margin:0 0 6px;font-size:clamp(20px,2.6vw,28px)}
+.flash .st{font-size:clamp(19px,2.4vw,24px);font-weight:800;margin:14px auto 18px;max-width:640px}
+.timer{height:10px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden;max-width:520px;margin:0 auto 18px}.timer i{display:block;height:100%;background:var(--cone);width:100%}
+.tf{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.tf button{min-width:150px;min-height:54px;border-radius:14px;border:0;font:900 18px system-ui;cursor:pointer}
+.tf .f{background:var(--lime);color:#18220a}.tf .m{background:#fff;color:#18181b}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:18px 0}
+.podium div{width:110px;border-radius:12px 12px 0 0;background:var(--asph);color:#fff;padding:10px 6px;font-weight:800;font-size:14px}
+.log{margin-top:16px;text-align:left}.log div{border-top:1px solid var(--line);padding:8px 0;font-size:15px}
+.small{font-size:13px;color:var(--soft)}
+@media(max-width:820px){.hand{grid-template-columns:repeat(2,minmax(0,1fr))}.start{grid-template-columns:1fr}}
+@media(max-width:420px){.cardx{min-height:150px;padding:12px}.cardx h3{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar"><h1>RANK <span>RACER</span></h1>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill" id="wk">Week –</span><span class="pill" id="best">Best finish –</span></div></div>
+  <section class="track" id="track" aria-label="Race track"></section>
+  <main id="app"></main>
+</div>
+<script>
+const Brain=(()=>{
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const TYPES=[["memory","Memory match","Flip two cards at a time. Match each term with its meaning."],["scramble","Word scramble","Tap the letters in the right order to rebuild each word."],["slide","Sliding puzzle","Slide the tiles into order 1–8, with the gap at the end."],["simon","Simon sequence","Watch the lights, then repeat the pattern. Reach a sequence of 6."],["sequence","Number logic","Find the next number in each series. Get 3 in a row."],["odd","Odd one out","Three rounds: pick the item that doesn't belong."]];
+const css=`.bg{background:var(--panel);color:var(--ink);border-radius:22px;padding:clamp(18px,2.6vw,30px);margin-top:14px;border:3px dashed var(--bga)}
+.bg .bgk{display:inline-block;font-weight:800;font-size:13px;padding:3px 10px;border-radius:99px;background:var(--bga);color:#fff}
+.bg h2{margin:10px 0 4px;font-size:clamp(20px,2.6vw,26px);line-height:1.2}.bg .bgi{margin:0 0 14px;color:var(--soft)}
+.bgst{font-weight:800;margin:12px 0 0;min-height:24px}
+.bgbtn{min-height:46px;padding:10px 20px;border-radius:14px;border:0;font:800 16px system-ui,sans-serif;cursor:pointer;background:var(--bga);color:#fff;margin:12px 8px 0 0}
+.bgbtn.g{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.bgbtn:focus-visible,.bgc:focus-visible,.bgl:focus-visible,.bgt:focus-visible,.bgp:focus-visible,.bgo:focus-visible{outline:3px solid var(--bga);outline-offset:2px}
+.bgm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:720px}
+.bgc{min-height:86px;border-radius:14px;border:2px solid var(--line);background:var(--bga);color:transparent;font:800 14px/1.25 system-ui;padding:8px;cursor:pointer;transition:transform .2s,background .2s}
+.bgc.up,.bgc.ok{background:var(--panel);color:var(--ink)}.bgc.ok{border-color:#18a86b;cursor:default}
+.bgw{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:6px;min-height:46px;margin:6px 0}
+.bgls{display:flex;flex-wrap:wrap;gap:8px}
+.bgl{width:48px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:900 22px system-ui;cursor:pointer}
+.bgl:disabled{opacity:.25}
+.bgs{display:grid;grid-template-columns:repeat(3,74px);gap:8px}
+.bgt{height:74px;border-radius:14px;border:0;background:var(--bga);color:#fff;font:900 28px system-ui;cursor:pointer;transition:transform .12s}
+.bgt.e{background:transparent;cursor:default}
+.bgsim{display:grid;grid-template-columns:repeat(2,110px);gap:12px}
+.bgp{height:110px;border-radius:20px;border:0;cursor:pointer;opacity:.45;transition:opacity .15s,transform .15s}
+.bgp.on{opacity:1;transform:scale(1.05)}
+.bgq{font:900 clamp(24px,4vw,34px) system-ui;letter-spacing:2px;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.bgos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.bgo{min-height:60px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:800 16px/1.3 system-ui;cursor:pointer;padding:8px}
+.bgo.r{border-color:#18a86b;background:color-mix(in srgb,#18a86b 14%,var(--panel))}.bgo.x{border-color:#e5484d}
+.bgr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 0;padding:10px 12px;background:var(--panel);border-radius:16px}
+.bgr .rl{font-weight:800;font-size:13px;color:var(--soft);margin-right:4px}
+.bgr .ri{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 12px;border-radius:999px;font:800 13px system-ui;border:2px solid var(--line);background:var(--panel);color:var(--soft);white-space:nowrap}
+.bgr .ri.g{border-style:dashed;border-color:var(--bga,#6b4cff)}
+.bgr .ri.done{background:color-mix(in srgb,#18a86b 15%,var(--panel));border-color:#18a86b;color:var(--ink)}
+.bgr .ri.now{background:var(--bga,#6b4cff);border-color:var(--bga,#6b4cff);color:#fff}
+.bgr button.ri{cursor:pointer}.bgr button.ri:hover{color:var(--ink)}
+.bgr .ar{color:var(--soft);font-weight:800}
+@media(max-width:600px){.bgm{grid-template-columns:repeat(3,minmax(0,1fr))}.bgos{grid-template-columns:repeat(2,minmax(0,1fr))}.bgs{grid-template-columns:repeat(3,64px)}.bgt{height:64px}.bgsim{grid-template-columns:repeat(2,96px)}.bgp{height:96px}}`;
+function inject(){if(!document.getElementById("bgcss")){const s=document.createElement("style");s.id="bgcss";s.textContent=css;document.head.appendChild(s)}}
+function gate(el,cfg,done){
+  inject();const t=TYPES[cfg.n%TYPES.length];el.style.setProperty("--bga",cfg.accent||"#6b4cff");
+  el.innerHTML=`<section class="bg"><span class="bgk">Brain gate ${cfg.n+1} · ${t[1]}</span><h2>${esc(cfg.title||"Solve the puzzle to unlock the next chapter")}</h2><p class="bgi">${t[2]}</p><div id="bga"></div><div class="bgst" id="bgst" role="status"></div><div id="bgb"></div></section>`;
+  const A=el.querySelector("#bga"),st=m=>el.querySelector("#bgst").textContent=m;
+  const win=msg=>{st(msg||"Gate open!");el.querySelector("#bgb").innerHTML=`<button class="bgbtn" id="bgnext">${esc(cfg.next||"Enter the next chapter →")}</button>`;const b=el.querySelector("#bgnext");b.onclick=done;b.focus()};
+  const retry=()=>{el.querySelector("#bgb").innerHTML=`<button class="bgbtn g" id="bgr">Try again</button>`;el.querySelector("#bgr").onclick=()=>gate(el,cfg,done)};
+  ({memory,scramble,slide,simon,sequence,odd})[t[0]](A,cfg,st,win,retry);
+}
+function memory(A,cfg,st,win){
+  const pairs=shuf(cfg.pairs).slice(0,6);const cards=shuf(pairs.flatMap((p,i)=>[[i,p[0]],[i,p[1]]]));let open=[],found=0,moves=0,busy=false;
+  A.innerHTML=`<div class="bgm">${cards.map((c,k)=>`<button class="bgc" data-k="${k}" aria-label="Hidden card">${esc(c[1])}</button>`).join("")}</div>`;
+  const bs=[...A.querySelectorAll(".bgc")];
+  bs.forEach(b=>b.onclick=()=>{if(busy||b.classList.contains("up")||b.classList.contains("ok"))return;b.classList.add("up");b.setAttribute("aria-label",b.textContent);open.push(b);
+    if(open.length===2){moves++;const[a,c]=open;if(cards[+a.dataset.k][0]===cards[+c.dataset.k][0]){a.classList.add("ok");c.classList.add("ok");open=[];found++;st(`Pairs ${found}/6 · moves ${moves}`);if(found===6)win(`All pairs found in ${moves} moves – gate open!`)}
+      else{busy=true;st(`Pairs ${found}/6 · moves ${moves}`);setTimeout(()=>{a.classList.remove("up");c.classList.remove("up");a.setAttribute("aria-label","Hidden card");c.setAttribute("aria-label","Hidden card");open=[];busy=false},950)}}});
+}
+function scramble(A,cfg,st,win){
+  const words=shuf(cfg.words).slice(0,3);let wi=0;
+  const show=()=>{const [w,clue]=words[wi];const W=w.toUpperCase();let letters;do{letters=shuf(W.split(""))}while(letters.join("")===W&&W.length>2);let typed=[];
+    A.innerHTML=`<p><b>Word ${wi+1} of 3.</b> Clue: ${esc(clue)}</p><div class="bgw" id="bgw" aria-live="polite">${"_ ".repeat(W.length)}</div><div class="bgls">${letters.map((l,k)=>`<button class="bgl" data-k="${k}">${esc(l)}</button>`).join("")}</div><button class="bgbtn g" id="bgu">Undo</button>`;
+    const draw=()=>{A.querySelector("#bgw").textContent=typed.map(k=>letters[k]).join("")+" _".repeat(W.length-typed.length)};
+    A.querySelectorAll(".bgl").forEach(b=>b.onclick=()=>{typed.push(+b.dataset.k);b.disabled=true;draw();if(typed.length===W.length){const g=typed.map(k=>letters[k]).join("");if(g===W){wi++;st(`"${W}" – correct!`);if(wi===3)setTimeout(()=>{A.innerHTML="";win("All three words rebuilt – gate open!")},500);else setTimeout(show,700)}else{st("Not quite – the letters reset.");setTimeout(()=>{typed=[];A.querySelectorAll(".bgl").forEach(x=>x.disabled=false);draw()},600)}}});
+    A.querySelector("#bgu").onclick=()=>{const k=typed.pop();if(k!==undefined){A.querySelector(`.bgl[data-k="${k}"]`).disabled=false;draw()}};};
+  show();
+}
+function slide(A,cfg,st,win){
+  let b=[1,2,3,4,5,6,7,8,0],moves=0;const nb=i=>[i-3,i+3,i%3?i-1:-1,i%3<2?i+1:-1].filter(x=>x>=0&&x<9);
+  let last=-1;for(let s=0;s<80;s++){const z=b.indexOf(0);const opts=nb(z).filter(x=>x!==last);const m=opts[Math.floor(Math.random()*opts.length)];[b[z],b[m]]=[b[m],b[z]];last=z}
+  if(b.join()==="1,2,3,4,5,6,7,8,0")[b[7],b[8]]=[b[8],b[7]];
+  const draw=()=>{A.innerHTML=`<div class="bgs">${b.map((v,i)=>v?`<button class="bgt" data-i="${i}" aria-label="Tile ${v}">${v}</button>`:`<div class="bgt e"></div>`).join("")}</div>`;
+    A.querySelectorAll(".bgt[data-i]").forEach(t=>t.onclick=()=>{const i=+t.dataset.i,z=b.indexOf(0);if(!nb(z).includes(i))return;[b[z],b[i]]=[b[i],b[z]];moves++;st(`Moves: ${moves}`);if(b.join()==="1,2,3,4,5,6,7,8,0"){draw();A.querySelectorAll(".bgt").forEach(x=>x.disabled=true);win(`Solved in ${moves} moves – gate open!`)}else draw()})};
+  draw();st("Tap a tile next to the gap to slide it.");
+}
+function simon(A,cfg,st,win,retry){
+  const cols=["#ff5a4e","#18a86b","#3d7bfd","#f2b632"];let seq=[],pos=0,lock=true;const goal=6;
+  A.innerHTML=`<div class="bgsim">${cols.map((c,i)=>`<button class="bgp" data-i="${i}" style="background:${c}" aria-label="Pad ${i+1}"></button>`).join("")}</div>`;
+  const pads=[...A.querySelectorAll(".bgp")];
+  const flash=(i,ms)=>{pads[i].classList.add("on");setTimeout(()=>pads[i].classList.remove("on"),ms)};
+  const play=()=>{lock=true;st(`Watch… (length ${seq.length})`);seq.forEach((v,k)=>setTimeout(()=>flash(v,420),700+k*650));setTimeout(()=>{lock=false;pos=0;st(`Your turn – repeat ${seq.length}`)},700+seq.length*650)};
+  const grow=()=>{seq.push(Math.floor(Math.random()*4));play()};
+  pads.forEach(p=>p.onclick=()=>{if(lock)return;const i=+p.dataset.i;flash(i,220);if(i!==seq[pos]){lock=true;st("Wrong pad – watch again.");setTimeout(play,900);return}pos++;if(pos===seq.length){if(seq.length>=goal){lock=true;win("Perfect memory – gate open!")}else{lock=true;st("Correct!");setTimeout(grow,700)}}});
+  seq=[0,1,2].map(()=>Math.floor(Math.random()*4));play();
+}
+function makeSeq(){
+  const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));const k=r(0,5);let s,ans;
+  if(k===0){const a=r(2,9),d=r(3,9);s=[0,1,2,3].map(i=>a+d*i);ans=a+d*4}
+  else if(k===1){const a=r(2,4),m=r(2,3);s=[0,1,2,3].map(i=>a*m**i);ans=a*m**4}
+  else if(k===2){const o=r(1,3);s=[0,1,2,3].map(i=>(i+o)**2);ans=(4+o)**2}
+  else if(k===3){const a=r(1,3),b=r(2,4);s=[a,b];while(s.length<5)s.push(s.at(-1)+s.at(-2));ans=s.pop()}
+  else if(k===4){const a=r(1,6),p=r(2,5),q=r(6,10);s=[a];for(let i=0;i<4;i++)s.push(s.at(-1)+(i%2?q:p));ans=s.pop()}
+  else{const a=r(1,4);s=[0,1,2,3].map(i=>a+(i*(i+1))/2*r(1,1));ans=a+10}
+  const opts=new Set([ans]);while(opts.size<4){const d=ans+r(-6,6)*(Math.random()<.5?1:2);if(d!==ans&&d>0)opts.add(d)}
+  return [s,ans,shuf([...opts])];
+}
+function sequence(A,cfg,st,win,retry){
+  let n=0;const next=()=>{const [s,ans,opts]=makeSeq();
+    A.innerHTML=`<p><b>Series ${n+1} of 3</b></p><div class="bgq">${s.join(", ")}, ?</div><div class="bgos">${opts.map(o=>`<button class="bgo" data-v="${o}">${o}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(+x.dataset.v===ans)x.classList.add("r")});
+      if(+b.dataset.v===ans){n++;st(`Correct! ${n}/3`);if(n===3)setTimeout(()=>win("Three in a row – gate open!"),500);else setTimeout(next,800)}else{b.classList.add("x");st(`The answer was ${ans}. Three in a row needed – start again.`);n=0;setTimeout(next,1600)}})};
+  next();
+}
+function odd(A,cfg,st,win,retry){
+  const rounds=shuf(cfg.odd).slice(0,3);let i=0;
+  const show=()=>{const r=rounds[i];const items=shuf(r[0].map((x,k)=>[x,k===0]));
+    A.innerHTML=`<p><b>Round ${i+1} of 3.</b> Which one doesn't belong?</p><div class="bgos">${items.map(([x,o])=>`<button class="bgo" data-o="${o?1:0}">${esc(x)}</button>`).join("")}</div>`;
+    A.querySelectorAll(".bgo").forEach(b=>b.onclick=()=>{A.querySelectorAll(".bgo").forEach(x=>{x.disabled=true;if(x.dataset.o==="1")x.classList.add("r")});
+      if(b.dataset.o==="1"){i++;st("Right! "+r[1]);if(i===3)setTimeout(()=>win("Sharp eye – gate open!"),900);else setTimeout(show,1500)}
+      else{b.classList.add("x");st("Not that one. "+r[1]+" All 3 rounds needed – try again.");retry()}})};
+  show();
+}
+function road(items,cur,accent,practice){
+  inject();
+  return `<nav class="bgr" style="--bga:${accent}" aria-label="Chapters and brain gates"><span class="rl">${practice?"Chapters · tap a gate to practise:":"Progress:"}</span>${items.map((it,i)=>{
+    const st=i<cur?"done":i===cur?"now":"";const lab=it.g!==undefined?"Brain gate · "+TYPES[it.g%TYPES.length][1]:it.label;
+    const tag=practice&&it.g!==undefined?"button":"span";
+    return (i?'<span class="ar">→</span>':"")+`<${tag} class="ri ${it.g!==undefined?"g":""} ${st}" ${tag==="button"?`data-pg="${it.g}"`:""}>${i<cur?"✓ ":""}${esc(lab)}</${tag}>`}).join("")}</nav>`;
+}
+function practise(root,cfg,back){root.querySelectorAll("[data-pg]").forEach(btn=>btn.onclick=()=>{const c=Object.assign({},cfg,{n:+btn.dataset.pg,title:"Practice round – this puzzle appears between chapters",next:"Back to the start"});gate(root,c,back)})}
+return {gate,TYPES,road,practise};
+})();
+
+</script>
+<script>
+{
+const THEME={"pairs": [["301", "Permanent redirect"], ["404", "Page not found"], ["Canonical", "Preferred URL"], ["noindex", "Keep out of results"], ["CTR", "Clicks ÷ impressions"], ["LCP", "Main content load time"], ["hreflang", "Links language versions"], ["Backlink", "Link from another site"]], "words": [["SITEMAP", "A list of URLs for search engines"], ["CRAWLER", "The robot that downloads pages"], ["CANONICAL", "The preferred version of a page"], ["SNIPPET", "The text shown under a result"], ["ANCHOR", "The clickable words of a link"], ["INDEX", "Google's library of pages"]], "odd": [[["Bing Ads", "Googlebot", "Bingbot", "YandexBot"], "Bing Ads is advertising; the others are crawlers."], [["Follower count", "LCP", "INP", "CLS"], "LCP, INP and CLS are the Core Web Vitals."], [["noindex", "200", "301", "404"], "200, 301 and 404 are status codes; noindex is a robots directive."], [["Keyword stuffing", "Digital PR", "Linkable asset", "Unlinked mention"], "Keyword stuffing is spam; the others earn links."], [["Meta keywords tag", "Title tag", "H1", "Alt text"], "Google ignores the meta keywords tag."]]};
+const CARDS={
+r301:["301 redirect","Forward an old URL permanently to its closest new page.","↪"],
+title:["Rewrite title & description","Make the result in Google more attractive and precise.","T"],
+noidx:["Remove noindex","Let Google index the page again.","✓"],
+robots:["Fix robots.txt","Unblock paths that should be crawled.","R"],
+sitemap:["Fix the XML sitemap","List only live, indexable URLs – including products.","S"],
+canon:["Fix the canonical tag","Make the main page point to itself.","C"],
+hreflang:["One URL per language + hreflang","Fixed language per URL, linked versions.","Lang"],
+compress:["Compress & resize images","WebP, display size, under 200 KB.","⇲"],
+lcp:["Prioritise the hero image","No lazy-load on the first image, fetchpriority high.","⚡"],
+dims:["Set image width & height","Reserve space so nothing jumps.","▭"],
+content:["Expand the content","Cover what searchers need, with your own facts.","✎"],
+merge:["Merge competing pages","Combine into one strong page, 301 the other.","⊕"],
+intlink:["Add internal links","Link the page from strong related pages.","⛓"],
+schema:["Complete structured data","Product markup with price, stock, shipping.","{}"],
+gbp:["Optimise Business Profile","Category, hours, photos, posts.","⌖"],
+reviews:["Ask for reviews","Real customers, every week, reply to all.","★"],
+pr:["Digital PR with data","Publish original data journalists want.","PR"],
+unlinked:["Turn mention into link","Politely ask the writer to add a link.","@"],
+disavow:["Disavow links","Tell Google to ignore specific bad links.","⊘"],
+recon:["Clean up + reconsideration","Remove bad links, then ask Google to review.","⚖"],
+ssr:["Server-side render","Put the content in the HTML Google receives.","</>"],
+alt:["Alt text & file names","Describe images in words.","Img"],
+popup:["Remove the pop-up","No full-screen pop-up over content on mobile.","✕"],
+wait:["Wait 28 days & measure","Compare 28 days after vs before.","⏱"],
+https:["Force HTTPS everywhere","301 every http URL to https.","S"],
+leave404:["Leave it as 404","Junk with no traffic or links can just go.","∅"],
+qa:["Add a Q&A section","Answer the questions people ask, on the page.","?"],
+buy:["Buy 1,000 backlinks","Cheap package from a link seller.","$"],
+stuff:["Stuff keywords everywhere","Repeat the keyword 80 times.","##"],
+newdom:["Move to a new domain","Start fresh somewhere else.","⟳"]};
+const TRAPS={buy:"Buying links that pass value is link spam – it can bring a manual action.",stuff:"Keyword stuffing is against Google's spam policies and reads terribly.",newdom:"A new domain throws away your authority and causes a risky migration."};
+const SC=[
+["Broken old page","Your old category /triko had 40 backlinks but now returns 404.","r301",[],"A 301 sends visitors and the old page's value to the closest new page."],
+["Ignored on page 1","A page ranks #4 with 3,000 impressions but CTR is only 0.6%.","title",[],"High position, low CTR: the title and description aren't convincing."],
+["Hidden new products","Search Console: new product pages are 'Excluded by noindex tag'.","noidx",["sitemap"],"noindex tells Google not to show them. Remove it, then request indexing."],
+["Blog vanished","Your whole /blog/ folder shows 'Blocked by robots.txt' after a release.","robots",[],"A Disallow line blocks crawling. Remove it."],
+["Messy map","Your sitemap lists 300 redirects and 404s, and no products.","sitemap",["leave404"],"A sitemap should list only live, indexable URLs – products included."],
+["Canonical clash","'Google chose different canonical than user' on your main category.","canon",["intlink"],"Make the canonical self-referencing and make links point to the same URL."],
+["Lost in translation","English browsers see English on /elbise; your /en pages don't rank abroad.","hreflang",["canon"],"One URL = one language, connected with hreflang."],
+["Heavy home page","Home page LCP is 9 s on mobile; banners weigh 2 MB.","compress",["lcp"],"Oversized images are the most common cause of slow loading."],
+["Jumping buttons","A banner loads late and pushes the buttons down (CLS 0.4).","dims",["compress"],"Reserved image space stops layout shift."],
+["Late hero","The main product photo is set to loading='lazy' and appears last.","lcp",["compress"],"The first visible image must load first."],
+["Thin guide","Your guide sits at #18. Top results cover prices, steps and photos you don't.","content",["intlink","qa"],"Be the most complete, original answer."],
+["Self-competition","/kazak and /triko both rank around #25 for 'toptan kazak'.","merge",[],"Two pages competing = cannibalisation. Merge them and 301 the weaker one."],
+["Orphan page","Your new landing page has no links from anywhere on the site.","intlink",["sitemap"],"Internal links help Google find the page and see it matters."],
+["Plain listing","Your products show in Google without price or stock.","schema",[],"Product markup makes them eligible for rich results."],
+["Not on the map","Kadıköy Dental doesn't appear in the map pack for 'dentist kadıköy'.","gbp",["reviews"],"Local results depend on your Business Profile: relevance, distance, prominence."],
+["Review gap","A rival clinic has 300 reviews; you have 12.","reviews",["gbp"],"Reviews build prominence and trust. Ask every happy customer."],
+["Want news links","You want links from respected news sites.","pr",["content"],"Journalists link to original data and stories."],
+["Mention, no link","A magazine wrote about your brand but didn't link to you.","unlinked",["pr"],"One of the easiest links to earn: ask kindly."],
+["Penalty!","Manual action: unnatural links from a paid scheme you bought years ago.","recon",["disavow"],"Remove what you can, disavow the rest, document it, request reconsideration."],
+["Invisible text","Your product text only appears after JavaScript runs; Google sees an empty page.","ssr",[],"Important content should be in the HTML Google receives."],
+["No image traffic","Image search brings zero visits; files are named IMG_4021.jpg.","alt",["compress"],"Descriptive file names and alt text help images rank."],
+["Pop-up rage","A full-screen newsletter pop-up covers content on mobile.","popup",[],"Intrusive interstitials hurt page experience."],
+["Did it work?","You rewrote five titles yesterday. Your boss asks if it worked.","wait",[],"Google needs time. Measure 28 days after vs 28 days before."],
+["Double site","Pages load on both http and https as duplicates.","https",["canon"],"Pick one version: 301 http to https."],
+["Old test pages","Old empty test pages with no traffic or links return 404.","leave404",[],"404 is the right answer for junk with no value."],
+["Unanswered questions","'People also ask' shows six questions your service page never answers.","qa",["content"],"Answer them on the page – people and AI answers both use it."]];
+const FLASH=[["The meta keywords tag helps rankings.",false],["robots.txt removes pages from Google.",false],["Google indexes the mobile version of sites.",true],["A 301 passes the old page's signals to the new one.",true],["You need llms.txt to appear in AI Overviews.",false],["Search Console data comes from Google itself.",true],["A good CLS score is 0.1 or less.",true],["Paid ads boost organic rankings.",false],["Each language version should canonical to the Turkish page.",false],["Social media links pass strong link value.",false],["Valid structured data guarantees rich results.",false],["Mass-produced thin pages can count as scaled content abuse.",true],["FAQ rich results were retired in 2026.",true],["The meta description is a direct ranking factor.",false]];
+const RIVALS=[["ModaMax","#4aa3ff"],["Bigsize.co","#ff4f9a"],["TopTextile","#ffd23f"]];
+const ROUNDS=10;
+const ROAD=[{label:"Lap 1 · weeks 1–3"},{g:2},{label:"Lap 2 · weeks 4–6"},{g:3},{label:"Lap 3 · weeks 7–10"}];
+const RC=()=>({accent:"#ff6b1a",pairs:THEME.pairs,words:THEME.words,odd:THEME.odd});
+const lapOf=w=>w<3?0:w<6?1:2;
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let best=null;try{best=JSON.parse(localStorage.getItem("rankracer")||"null")}catch(e){}
+const showBest=()=>$("#best").textContent="Best finish "+(best?"#"+best:"–");
+let G;
+const car=c=>`<svg width="46" height="24" viewBox="0 0 46 24" aria-hidden="true"><path d="M4 16 L8 8 Q10 5 14 5 H28 Q32 5 35 8 L40 13 Q44 14 44 17 V19 H2 V17 Q2 16 4 16Z" fill="${c}" stroke="#111" stroke-width="2"/><rect x="15" y="8" width="7" height="5" rx="1" fill="#cfe9ff"/><rect x="24" y="8" width="7" height="5" rx="1" fill="#cfe9ff"/><circle cx="12" cy="19" r="4" fill="#111"/><circle cx="34" cy="19" r="4" fill="#111"/></svg>`;
+function drawTrack(){
+  const t=$("#track");const all=[{n:"You",c:"#ff6b1a",p:G?G.me:22}].concat(G?G.riv:RIVALS.map((r,i)=>({n:r[0],c:r[1],p:[9,13,17][i]})));
+  const order=all.slice().sort((a,b)=>a.p-b.p);
+  t.innerHTML=all.map(s=>{const pct=Math.max(0,Math.min(1,(30-s.p)/29));const place=order.indexOf(s)+1;
+    return `<div class="lane"><div class="car" style="left:calc(${pct}*(100% - 190px))">${car(s.c)}<b>${esc(s.n)} <span class="pos">#${s.p}</span></b></div>${s.n==="You"?'<div class="flag"></div>':'<div class="flag"></div>'}</div>`}).join("")+
+  `<div class="scale"><span>position #30</span><span>page 2</span><span>page 1</span><span>#1 finish</span></div>`;
+  $("#wk").textContent=G?`Lap ${G.r<3?1:G.r<6?2:3} · week ${Math.min(G.r+1,ROUNDS)}/${ROUNDS}`:"Week –";
+}
+function intro(){
+  G=null;drawTrack();showBest();
+  app.innerHTML=Brain.road(ROAD,-1,"#ff6b1a",true)+`<section class="start"><div><h2 style="margin:0;font-size:clamp(22px,3vw,30px)">Race three rival shops to #1 on Google</h2>
+  <ul><li>Each week an <b>incident</b> hits your site – straight from Search Console, PageSpeed or the results page.</li>
+  <li>Play the <b>right action card</b> from your hand: the best fix overtakes 4 places, a decent fix 2, a wrong one loses ground.</li>
+  <li>Watch out for <b>trap cards</b> – shortcuts that get sites penalised.</li>
+  <li>The race has <b>3 laps</b>. After weeks 3, 6 and 9 a <b>Core Update</b> hits: answer myth or fact in 8 seconds.</li><li>Between laps you make a <b>pit stop</b>: a brain puzzle you must solve to start the next lap.</li></ul>
+  <button class="btn" id="go">Start the race</button> <span class="small">Keys 1–4 play cards.</span></div>
+  <div class="center">${car("#ff6b1a").replace('width="46" height="24"','width="260" height="136"')}</div></section>`;
+  $("#go").onclick=start;Brain.practise(app,RC(),intro);
+}
+function start(){
+  G={r:0,me:22,riv:RIVALS.map((r,i)=>({n:r[0],c:r[1],p:[9,13,17][i]})),deck:shuf(SC).slice(0,ROUNDS),log:[],flashes:shuf(FLASH),fi:0,streak:0};
+  drawTrack();round();
+}
+function hand(sc){
+  const others=shuf(Object.keys(CARDS).filter(k=>k!==sc[2]&&!sc[3].includes(k)));
+  const pick=[sc[2]];if(sc[3].length&&Math.random()<.7)pick.push(sc[3][0]);
+  if(Math.random()<.6)pick.push(shuf(Object.keys(TRAPS))[0]);
+  for(const k of others){if(pick.length>=4)break;if(!pick.includes(k))pick.push(k)}
+  return shuf(pick);
+}
+function round(){
+  const sc=G.deck[G.r];const h=hand(sc);G.h=h;G.lock=false;drawTrack();
+  app.innerHTML=Brain.road(ROAD,2*lapOf(G.r),"#ff6b1a")+`<div class="game"><section class="incident"><span class="k">Lap ${G.r<3?1:G.r<6?2:3} · incident · week ${G.r+1}</span><h2>${esc(sc[0])}</h2><p>${esc(sc[1])}</p></section>
+  <section class="hand">${h.map((k,i)=>`<button class="cardx" data-k="${k}"><kbd>${i+1}</kbd><div class="ic">${CARDS[k][2]}</div><h3>${esc(CARDS[k][0])}</h3><p>${esc(CARDS[k][1])}</p></button>`).join("")}</section>
+  <section class="res" id="res"></section></div>`;
+  app.querySelectorAll(".cardx").forEach(b=>b.onclick=()=>play(b.dataset.k));
+}
+function moveRivals(){G.riv.forEach(r=>{const d=Math.random();r.p=Math.max(1,Math.min(30,r.p+(d<.45?-1:d<.8?0:1)))})}
+function play(k){
+  if(G.lock)return;G.lock=true;const sc=G.deck[G.r];let cls,head,move;
+  if(k===sc[2]){cls="g";move=-4;G.streak++;head=G.streak>=3?`Perfect fix – ${G.streak} in a row! +1 bonus`:"Perfect fix!";if(G.streak>=3)move--}
+  else if(sc[3].includes(k)){cls="m";move=-2;G.streak=0;head="Helpful, but not the best fix"}
+  else{cls="b";move=TRAPS[k]?4:2;G.streak=0;head=TRAPS[k]?"Trap card! You got penalised":"Wrong fix – you lost ground"}
+  G.me=Math.max(1,Math.min(30,G.me+move));moveRivals();
+  app.querySelectorAll(".cardx").forEach(b=>{b.disabled=true;const kk=b.dataset.k;if(kk===sc[2])b.classList.add("best");else if(sc[3].includes(kk))b.classList.add("okc");if(kk===k&&cls==="b")b.classList.add("picked","bad")});
+  G.log.push([sc[0],CARDS[sc[2]][0],cls]);
+  drawTrack();
+  const r=$("#res");r.className="res show "+cls;
+  r.innerHTML=`<h3>${head} (${move<0?"up "+(-move):"down "+move} places)</h3>${cls!=="g"?`<p>Best card: <b>${esc(CARDS[sc[2]][0])}</b>.</p>`:""}${TRAPS[k]?`<p>${esc(TRAPS[k])}</p>`:""}<p>${esc(sc[4])}</p><button class="btn" id="nx">${G.r===ROUNDS-1?"Cross the finish line":"Next week →"}</button>`;
+  $("#nx").onclick=()=>{G.r++;if(G.r>=ROUNDS)finish();else if(G.r%3===0)flash();else round()};$("#nx").focus();
+}
+function flash(){
+  const f=G.flashes[G.fi++%G.flashes.length];let left=8000,done=false;
+  app.innerHTML=Brain.road(ROAD,2*lapOf(G.r-1),"#ff6b1a")+`<section class="flash" style="margin-top:16px"><h2>CORE UPDATE!</h2><div>Myth or fact? Answer before the timer runs out to hold your position.</div>
+  <div class="st">"${esc(f[0])}"</div><div class="timer"><i id="tb"></i></div>
+  <div class="tf"><button class="f" data-v="1">FACT</button><button class="m" data-v="0">MYTH</button></div><div id="fr" style="margin-top:16px"></div></section>`;
+  const t0=performance.now();const tick=()=>{if(done)return;const el=performance.now()-t0;$("#tb").style.width=Math.max(0,100-el/left*100)+"%";if(el>=left)answer(null);else requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  const answer=v=>{if(done)return;done=true;const right=v!==null&&(v===1)===f[1];G.me=Math.max(1,Math.min(30,G.me+(right?-1:2)));moveRivals();drawTrack();
+    app.querySelectorAll(".tf button").forEach(b=>b.disabled=true);
+    $("#fr").innerHTML=`<p style="font-weight:800;font-size:18px">${v===null?"Too slow!":right?"Correct – you climb 1 place":"Wrong – down 2 places"} · It's a <span style="color:var(--lime)">${f[1]?"FACT":"MYTH"}</span>.</p><button class="btn" id="nx">Back to racing →</button>`;
+    $("#nx").onclick=()=>{if(G.r===3||G.r===6)lapGate();else round()};$("#nx").focus()};
+  app.querySelectorAll(".tf button").forEach(b=>b.onclick=()=>answer(+b.dataset.v));
+}
+function lapGate(){
+  const lap=G.r===3?1:2;$("#wk").textContent=`Pit stop after lap ${lap}`;
+  app.innerHTML=Brain.road(ROAD,2*lap-1,"#ff6b1a")+'<div id="gw"></div>';
+  Brain.gate($("#gw"),Object.assign(RC(),{n:lap+1,title:`Pit stop: solve this to start lap ${lap+1}`,next:`Start lap ${lap+1} →`}),round);
+}
+function finish(){
+  const all=[{n:"You",p:G.me}].concat(G.riv).sort((a,b)=>a.p-b.p);const place=all.findIndex(s=>s.n==="You")+1;
+  if(best===null||G.me<best){best=G.me;try{localStorage.setItem("rankracer",JSON.stringify(best))}catch(e){}}
+  showBest();drawTrack();$("#wk").textContent="Finished";
+  const msg=place===1?(G.me===1?"Position #1 – total victory!":"You won the race!"):place===2?"Second place – so close!":"Keep practising – the rivals won this time.";
+  app.innerHTML=`<section class="start" style="grid-template-columns:1fr"><div class="center"><h2 style="font-size:clamp(22px,3vw,32px);margin:0">${msg}</h2>
+  <p>You finished at <b>#${G.me}</b> on Google, <b>${place}${["st","nd","rd","th"][place-1]}</b> of 4 shops.</p>
+  <div class="podium">${all.slice(0,3).map((s,i)=>`<div style="height:${[120,90,70][i]}px;${s.n==="You"?"background:var(--cone)":""}">${i+1}. ${esc(s.n)}<br>#${s.p}</div>`).join("")}</div>
+  <button class="btn" id="again">Race again</button></div>
+  <div class="log"><h3>Your race log – the best card for each incident</h3>${G.log.map(l=>`<div>${l[2]==="g"?"✓":l[2]==="m"?"≈":"✗"} <b>${esc(l[0])}</b> → ${esc(l[1])}</div>`).join("")}</div></section>`;
+  $("#again").onclick=start;
+}
+document.addEventListener("keydown",e=>{const n=+e.key;if(n>=1&&n<=4){const b=app.querySelectorAll(".cardx")[n-1];if(b&&!b.disabled)b.click()}if(e.key==="f"||e.key==="F"){const b=app.querySelector(".tf .f");if(b&&!b.disabled)b.click()}if(e.key==="m"||e.key==="M"){const b=app.querySelector(".tf .m");if(b&&!b.disabled)b.click()}});
+intro();
+}
+</script>
+</body>
+</html>
